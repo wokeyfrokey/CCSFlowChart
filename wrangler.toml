@@ -1,0 +1,17 @@
+# ============================================================================
+# Cloudflare Pages — stateless static deployment
+# ----------------------------------------------------------------------------
+# This app has NO server code, NO KV, NO D1, NO Workers runtime: Cloudflare
+# just serves the hashed `dist/` bundle from its edge CDN. User data lives
+# exclusively in browser localStorage (+ explicit JSON / CSV / Markdown
+# export-import). This file exists so a single command deploys:
+#
+#   npm run build && npx wrangler pages deploy dist
+#
+# (or connect the GitHub repo → Cloudflare Pages with build command
+#  `npm run build` and output directory `dist`).
+# ============================================================================
+
+name = "dlsu-flowchart-grade-calculator"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"

@@ -1,0 +1,326 @@
+{
+  "flowchartId": "CCS.BSCS-ST.ID124",
+  "collegeCode": "CCS",
+  "programCode": "BSCS",
+  "academicPlanCode": "BSCS-ST",
+  "idBatch": "124",
+  "academicYears": "2024–2028",
+  "lastUpdated": "2026-12-15",
+  "provenance": "Reconciled against the signed DLSU CCS BSCS ID 124 flowchart (AY 2024–2028): Y1 T1 15u, T2 19(3)u, T3 17(3)u; Y2 T1 17u, T2 17(1)u, T3 18u; Y3 T1 18(1)u, T2 15u, T3 14u; Y4 T1 14u, T2 15(1)u, T3 2u. Academic requisites are encoded from the checklist shorthand; PRCCC01 (1u) splits the practicum across Y4 T2/T3 so academic units total exactly 181 (9).",
+  "requiredAcademicUnits": 181,
+  "requiredNonAcademicUnits": 9,
+  "terms": [
+    {
+      "termId": "y1-t1",
+      "label": "Y1 · T1",
+      "order": 1,
+      "courses": [
+        {
+          "code": "CBPROG1"
+        },
+        {
+          "code": "CBEMC-1"
+        },
+        {
+          "code": "LBYCBC1"
+        },
+        {
+          "code": "MTH101A"
+        },
+        {
+          "code": "PE1CRDO"
+        },
+        {
+          "code": "NSTP101"
+        }
+      ]
+    },
+    {
+      "termId": "y1-t2",
+      "label": "Y1 · T2",
+      "order": 2,
+      "courses": [
+        {
+          "code": "CBPROG2"
+        },
+        {
+          "code": "CBEMC-2"
+        },
+        {
+          "code": "LBYCBC2"
+        },
+        {
+          "code": "CCDSTRU"
+        },
+        {
+          "code": "CBINOV1"
+        },
+        {
+          "code": "CBARTAP"
+        },
+        {
+          "code": "PE2FTEX"
+        },
+        {
+          "code": "NSTP-01"
+        },
+        {
+          "code": "LASARE1"
+        }
+      ]
+    },
+    {
+      "termId": "y1-t3",
+      "label": "Y1 · T3",
+      "order": 3,
+      "courses": [
+        {
+          "code": "CBEMC-3"
+        },
+        {
+          "code": "LBYCBC3"
+        },
+        {
+          "code": "CBDSALG"
+        },
+        {
+          "code": "CSMATH1"
+        },
+        {
+          "code": "CBPHYSX"
+        },
+        {
+          "code": "CBSTSOC"
+        },
+        {
+          "code": "SAS1000"
+        },
+        {
+          "code": "NSTP-02"
+        }
+      ]
+    },
+    {
+      "termId": "y2-t1",
+      "label": "Y2 · T1",
+      "order": 4,
+      "courses": [
+        {
+          "code": "CBPROG3"
+        },
+        {
+          "code": "CBINFOM"
+        },
+        {
+          "code": "CBARCHI"
+        },
+        {
+          "code": "CBINTSY"
+        },
+        {
+          "code": "LCC..03"
+        },
+        {
+          "code": "PETHREE"
+        }
+      ]
+    },
+    {
+      "termId": "y2-t2",
+      "label": "Y2 · T2",
+      "order": 5,
+      "courses": [
+        {
+          "code": "CBCLOUD"
+        },
+        {
+          "code": "CBWORLD"
+        },
+        {
+          "code": "ST-MATH"
+        },
+        {
+          "code": "CBEMC-4"
+        },
+        {
+          "code": "CBINOV2"
+        },
+        {
+          "code": "PEDFOUR"
+        },
+        {
+          "code": "LCLSONE"
+        },
+        {
+          "code": "LASARE2"
+        }
+      ]
+    },
+    {
+      "termId": "y2-t3",
+      "label": "Y2 · T3",
+      "order": 6,
+      "courses": [
+        {
+          "code": "CBOPESY"
+        },
+        {
+          "code": "CBALGCM"
+        },
+        {
+          "code": "STT101A"
+        },
+        {
+          "code": "CBEMC-5"
+        },
+        {
+          "code": "CBPCOMM"
+        },
+        {
+          "code": "LCC..06"
+        },
+        {
+          "code": "SAS2000"
+        }
+      ]
+    },
+    {
+      "termId": "y3-t1",
+      "label": "Y3 · T1",
+      "order": 7,
+      "courses": [
+        {
+          "code": "CBAPDEV"
+        },
+        {
+          "code": "CBETHIC"
+        },
+        {
+          "code": "CBINOV3"
+        },
+        {
+          "code": "LCC..08"
+        },
+        {
+          "code": "CSMATH2"
+        },
+        {
+          "code": "CBELEC1"
+        },
+        {
+          "code": "SAS3000"
+        },
+        {
+          "code": "LCLSTWO"
+        },
+        {
+          "code": "LASARE3"
+        }
+      ]
+    },
+    {
+      "termId": "y3-t2",
+      "label": "Y3 · T2",
+      "order": 8,
+      "courses": [
+        {
+          "code": "CBSWEG1"
+        },
+        {
+          "code": "CBASEAN"
+        },
+        {
+          "code": "CBINOV4"
+        },
+        {
+          "code": "CBRESME"
+        },
+        {
+          "code": "CBELEC2"
+        }
+      ]
+    },
+    {
+      "termId": "y3-t3",
+      "label": "Y3 · T3",
+      "order": 9,
+      "courses": [
+        {
+          "code": "CBSECDV"
+        },
+        {
+          "code": "CBSWEG2"
+        },
+        {
+          "code": "CBDATSI"
+        },
+        {
+          "code": "CBADVAI"
+        },
+        {
+          "code": "THS-CB1"
+        }
+      ]
+    },
+    {
+      "termId": "y4-t1",
+      "label": "Y4 · T1",
+      "order": 10,
+      "courses": [
+        {
+          "code": "THS-CB2"
+        },
+        {
+          "code": "LCC..10"
+        },
+        {
+          "code": "LCC..11"
+        },
+        {
+          "code": "LCC..12"
+        },
+        {
+          "code": "CBELEC3"
+        }
+      ]
+    },
+    {
+      "termId": "y4-t2",
+      "label": "Y4 · T2",
+      "order": 11,
+      "courses": [
+        {
+          "code": "THS-CB3"
+        },
+        {
+          "code": "LCC..13"
+        },
+        {
+          "code": "LCC..14"
+        },
+        {
+          "code": "LCC..15"
+        },
+        {
+          "code": "CBSELEC"
+        },
+        {
+          "code": "PRCCC01"
+        },
+        {
+          "code": "LCLSTRI"
+        }
+      ]
+    },
+    {
+      "termId": "y4-t3",
+      "label": "Y4 · T3",
+      "order": 12,
+      "courses": [
+        {
+          "code": "PRCCSCI"
+        }
+      ]
+    }
+  ]
+}

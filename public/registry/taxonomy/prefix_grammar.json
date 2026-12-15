@@ -1,0 +1,634 @@
+{
+  "grammarVersion": "2025.1-signed",
+  "knownPrefixes": [
+    "LASARE",
+    "MINOR",
+    "NSTP",
+    "LBY",
+    "LCC",
+    "LCL",
+    "THS",
+    "PRC",
+    "STT",
+    "MTH",
+    "SAS",
+    "GE",
+    "LC",
+    "CB",
+    "CC",
+    "CS",
+    "ST",
+    "DS",
+    "IS",
+    "IT",
+    "GD",
+    "CE",
+    "NS",
+    "PE"
+  ],
+  "specialTokenPatterns": [
+    {
+      "pattern": "^LCLS(ONE|TWO|TRI)$",
+      "tokens": {
+        "prefix": "LCL",
+        "stem": "S",
+        "suffix": "$1"
+      }
+    },
+    {
+      "pattern": "^LCC\\.\\.(\\d{2})$",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "$1"
+      }
+    },
+    {
+      "pattern": "^NSTP-0(\\d)$",
+      "tokens": {
+        "prefix": "NSTP",
+        "stem": "-0",
+        "suffix": "$1"
+      }
+    },
+    {
+      "pattern": "^NSTP(101)$",
+      "tokens": {
+        "prefix": "NSTP",
+        "stem": "101",
+        "suffix": ""
+      }
+    },
+    {
+      "pattern": "^THS-([A-Z]+)(\\d)$",
+      "tokens": {
+        "prefix": "THS",
+        "stem": "$1",
+        "suffix": "$2"
+      }
+    },
+    {
+      "pattern": "^LASARE(\\d)$",
+      "tokens": {
+        "prefix": "LASARE",
+        "stem": "",
+        "suffix": "$1"
+      }
+    },
+    {
+      "pattern": "^SAS(\\d{4})$",
+      "tokens": {
+        "prefix": "SAS",
+        "stem": "",
+        "suffix": "$1"
+      }
+    }
+  ],
+  "prefixDefaults": {
+    "CB": {
+      "label": "Challenge-Based Learning (CCS)",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "CC": {
+      "label": "Computing Core (Legacy CCS)",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "CS": {
+      "label": "Computer Science Core",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "ST": {
+      "label": "Software Technology",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "DS": {
+      "label": "Data Science",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "IS": {
+      "label": "Information Systems",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "IT": {
+      "label": "Information Technology",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "LBY": {
+      "label": "Laboratory Course",
+      "defaultUnits": 1,
+      "isAcademic": true,
+      "category": "LABORATORY",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "MTH": {
+      "label": "Mathematics",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "STT": {
+      "label": "Statistics",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "THS": {
+      "label": "Undergraduate Thesis",
+      "defaultUnits": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED"
+    },
+    "PRC": {
+      "label": "Practicum / Internship",
+      "defaultUnits": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED"
+    },
+    "LCC": {
+      "label": "Lasallian Core Curriculum",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "LCL": {
+      "label": "Lasallian Studies",
+      "defaultUnits": 1,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL"
+    },
+    "LASARE": {
+      "label": "Lasallian Recollection",
+      "defaultUnits": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL"
+    },
+    "NSTP": {
+      "label": "NSTP Formation",
+      "defaultUnits": 3,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL"
+    },
+    "SAS": {
+      "label": "Student Affairs Services",
+      "defaultUnits": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL"
+    },
+    "PE": {
+      "label": "Physical Education",
+      "defaultUnits": 2,
+      "isAcademic": true,
+      "category": "PHYSICAL_ED",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "GE": {
+      "label": "General Education (Legacy)",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "LC": {
+      "label": "Lasallian Core (Legacy)",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0"
+    },
+    "MINOR": {
+      "label": "Minor Program Course",
+      "defaultUnits": 3,
+      "isAcademic": true,
+      "category": "MINOR_ELECTIVE",
+      "gradingType": "NUMERIC_4_0"
+    }
+  },
+  "cascading": {
+    "CB": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "PROG": {
+          "suffixes": [
+            "1",
+            "2",
+            "3"
+          ],
+          "titleTemplate": "Programming {suffix}"
+        },
+        "EMC": {
+          "suffixes": [
+            "-1",
+            "-2",
+            "-3",
+            "-4",
+            "-5"
+          ],
+          "suffixJoiner": "",
+          "titleTemplate": "CBL: Computing and Agents {suffix}"
+        },
+        "APDEV": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Web Application Development"
+        },
+        "INFOM": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Information Management"
+        },
+        "DSALG": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Data Structures and Algorithms"
+        },
+        "ALGCM": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Algorithms and Complexity"
+        },
+        "ARCHI": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Computer Architecture and Organization"
+        },
+        "OPESY": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Introduction to Operating Systems"
+        },
+        "INTSY": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Introduction to Intelligent Systems"
+        },
+        "ADVAI": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Advanced Intelligent Systems"
+        },
+        "DATSI": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Data Science"
+        },
+        "SWEG": {
+          "suffixes": [
+            "1",
+            "2"
+          ],
+          "titleTemplate": "CBL: Software Engineering {suffix}"
+        },
+        "SECDV": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Secure Web Development"
+        },
+        "CLOUD": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Cloud Computing"
+        },
+        "RESME": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: CS Research Methods"
+        },
+        "INOV": {
+          "suffixes": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "titleTemplate": "CBL: Innovation and Design {suffix}"
+        },
+        "ELEC": {
+          "suffixes": [
+            "1",
+            "2",
+            "3"
+          ],
+          "titleTemplate": "CS Elective {suffix}"
+        },
+        "SELEC": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CS Free Elective"
+        },
+        "ETHIC": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "CBL: Ethics in the Digital Life"
+        },
+        "ARTAP": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "The Art of Appreciation"
+        },
+        "STSOC": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Science, Technology, and Society"
+        },
+        "WORLD": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "The Contemporary World"
+        },
+        "PCOMM": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Purposive Communication"
+        },
+        "ASEAN": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "The Filipino and ASEAN Experience"
+        },
+        "PHYSX": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Physics for Computing"
+        }
+      }
+    },
+    "CS": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "MATH": {
+          "suffixes": [
+            "1",
+            "2"
+          ],
+          "titleTemplate": "Calculus and Linear Algebra {suffix} for Computer Science"
+        }
+      }
+    },
+    "ST": {
+      "prefixJoiner": "-",
+      "suffixJoiner": "",
+      "stems": {
+        "MATH": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Integral Calculus for Computer Science"
+        }
+      }
+    },
+    "LBY": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "CBC": {
+          "suffixes": [
+            "1",
+            "2",
+            "3"
+          ],
+          "titleTemplate": "CBL Laboratory {suffix}"
+        }
+      }
+    },
+    "LCL": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "S": {
+          "suffixes": [
+            "ONE",
+            "TWO",
+            "TRI"
+          ],
+          "titleTemplate": "Lasallian Studies ({suffix})"
+        }
+      }
+    },
+    "LCC": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "..": {
+          "suffixes": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "titleTemplate": "Lasallian Core Curriculum {suffix}"
+        }
+      }
+    },
+    "MTH": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "101": {
+          "suffixes": [
+            "A"
+          ],
+          "titleTemplate": "Foundation Course in Mathematics"
+        }
+      }
+    },
+    "STT": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "101": {
+          "suffixes": [
+            "A"
+          ],
+          "titleTemplate": "Foundation Course in Statistics"
+        }
+      }
+    },
+    "PE": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "1CRDO": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Physical Education 1: Cardio Fitness"
+        },
+        "2FTEX": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Physical Education 2: Fitness and Recreational Activities"
+        },
+        "THREE": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Physical Education 3"
+        },
+        "DFOUR": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Physical Education 4"
+        }
+      }
+    },
+    "NSTP": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "101": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "NSTP Orientation (Zero-Unit)"
+        },
+        "-0": {
+          "suffixes": [
+            "1",
+            "2"
+          ],
+          "titleTemplate": "National Service Training Program {suffix}"
+        }
+      }
+    },
+    "SAS": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "": {
+          "suffixes": [
+            "1000",
+            "2000",
+            "3000"
+          ],
+          "titleTemplate": "Student Affairs Services {suffix} (Zero-Unit)"
+        }
+      }
+    },
+    "LASARE": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "": {
+          "suffixes": [
+            "1",
+            "2",
+            "3"
+          ],
+          "titleTemplate": "Lasallian Recollection {suffix} (Zero-Unit)"
+        }
+      }
+    },
+    "THS": {
+      "prefixJoiner": "-",
+      "suffixJoiner": "",
+      "stems": {
+        "CB": {
+          "suffixes": [
+            "1",
+            "2",
+            "3"
+          ],
+          "titleTemplate": "Thesis in Computer Science {suffix}"
+        }
+      }
+    },
+    "PRC": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "CC0": {
+          "suffixes": [
+            "1"
+          ],
+          "titleTemplate": "Practicum Orientation and Preparation"
+        },
+        "CSCI": {
+          "suffixes": [
+            ""
+          ],
+          "titleTemplate": "Practicum in Computer Science"
+        }
+      }
+    },
+    "MINOR": {
+      "prefixJoiner": "",
+      "suffixJoiner": "",
+      "stems": {
+        "": {
+          "suffixes": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "titleTemplate": "Minor Program Elective {suffix}"
+        }
+      }
+    }
+  }
+}

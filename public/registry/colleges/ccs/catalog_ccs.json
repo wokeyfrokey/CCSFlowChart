@@ -1,0 +1,1507 @@
+{
+  "catalogVersion": "AY2024-2025.ID124.SIGNED",
+  "scope": "CCS",
+  "courses": [
+    {
+      "code": "CBPROG1",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "PROG",
+        "suffix": "1"
+      },
+      "title": "Logic Formulation and Introductory Programming",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCPROG1",
+        "COMPRO1"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBEMC-1",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "EMC",
+        "suffix": "-1"
+      },
+      "title": "CBL: Introduction to Computing and Digital Circuits",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_1",
+      "equivalents": [
+        "CCEMC-1"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "LBYCBC1"
+        ]
+      }
+    },
+    {
+      "code": "LBYCBC1",
+      "tokens": {
+        "prefix": "LBY",
+        "stem": "CBC",
+        "suffix": "1"
+      },
+      "title": "CBL: Introduction to Computing and Digital Circuits Laboratory",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "LABORATORY",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_1",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBEMC-1"
+        ]
+      }
+    },
+    {
+      "code": "MTH101A",
+      "tokens": {
+        "prefix": "MTH",
+        "stem": "101",
+        "suffix": "A"
+      },
+      "title": "Foundation Course in Mathematics",
+      "department": "College of Computer Studies",
+      "units": 5,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "MTH004"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "PE1CRDO",
+      "tokens": {
+        "prefix": "PE",
+        "stem": "1CRDO",
+        "suffix": ""
+      },
+      "title": "Physical Education 1: Cardio Fitness",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "PHYSICAL_ED",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBPROG2",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "PROG",
+        "suffix": "2"
+      },
+      "title": "Programming with Structured Data Types",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCPROG2",
+        "COMPRO2"
+      ],
+      "requisites": {
+        "hard": [
+          "CBPROG1"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBEMC-2",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "EMC",
+        "suffix": "-2"
+      },
+      "title": "CBL: Computer Organization and Architecture",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_2",
+      "equivalents": [
+        "CCEMC-2"
+      ],
+      "requisites": {
+        "hard": [
+          "CBEMC-1"
+        ],
+        "soft": [
+          "CBPROG2"
+        ],
+        "co": [
+          "LBYCBC2"
+        ]
+      }
+    },
+    {
+      "code": "LBYCBC2",
+      "tokens": {
+        "prefix": "LBY",
+        "stem": "CBC",
+        "suffix": "2"
+      },
+      "title": "CBL: Computer Organization and Architecture Laboratory",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "LABORATORY",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_2",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBEMC-2"
+        ]
+      }
+    },
+    {
+      "code": "CCDSTRU",
+      "tokens": {
+        "prefix": "CC",
+        "stem": "DSTRU",
+        "suffix": ""
+      },
+      "title": "Discrete Structures",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCSTRUC"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBINOV1",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INOV",
+        "suffix": "1"
+      },
+      "title": "CBL: Innovation and Design 1",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCINOV1"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBARTAP"
+        ]
+      }
+    },
+    {
+      "code": "CBARTAP",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ARTAP",
+        "suffix": ""
+      },
+      "title": "The Art of Appreciation",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "GEARTAP"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBINOV1"
+        ]
+      }
+    },
+    {
+      "code": "PE2FTEX",
+      "tokens": {
+        "prefix": "PE",
+        "stem": "2FTEX",
+        "suffix": ""
+      },
+      "title": "Physical Education 2: Fitness and Recreational Activities",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "PHYSICAL_ED",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "PE1CRDO"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBEMC-3",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "EMC",
+        "suffix": "-3"
+      },
+      "title": "CBL: Embedded Systems and Microprocessors",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_3",
+      "equivalents": [
+        "CCEMC-3"
+      ],
+      "requisites": {
+        "hard": [
+          "CBEMC-2"
+        ],
+        "soft": [],
+        "co": [
+          "LBYCBC3"
+        ]
+      }
+    },
+    {
+      "code": "LBYCBC3",
+      "tokens": {
+        "prefix": "LBY",
+        "stem": "CBC",
+        "suffix": "3"
+      },
+      "title": "CBL: Embedded Systems and Microprocessors Laboratory",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "LABORATORY",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_EMC_3",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBEMC-3"
+        ]
+      }
+    },
+    {
+      "code": "CBDSALG",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "DSALG",
+        "suffix": ""
+      },
+      "title": "CBL: Data Structures and Algorithms",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCDSALG",
+        "CS1DSAA"
+      ],
+      "requisites": {
+        "hard": [
+          "CBPROG2",
+          "CCDSTRU"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CSMATH1",
+      "tokens": {
+        "prefix": "CS",
+        "stem": "MATH",
+        "suffix": "1"
+      },
+      "title": "Calculus and Linear Algebra 1 for Computer Science",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCMATH1"
+      ],
+      "requisites": {
+        "hard": [
+          "MTH101A"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBPHYSX",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "PHYSX",
+        "suffix": ""
+      },
+      "title": "Physics for Computing",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCPHYSX"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBSTSOC"
+        ]
+      }
+    },
+    {
+      "code": "CBSTSOC",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "STSOC",
+        "suffix": ""
+      },
+      "title": "Science, Technology, and Society",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "GESTSOC"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBPHYSX"
+        ]
+      }
+    },
+    {
+      "code": "CBPROG3",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "PROG",
+        "suffix": "3"
+      },
+      "title": "Programming with Abstract Data Types",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCPROG3"
+      ],
+      "requisites": {
+        "hard": [
+          "CBPROG2"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBINFOM",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INFOM",
+        "suffix": ""
+      },
+      "title": "CBL: Information Management",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCINFOM",
+        "CCDBMGT"
+      ],
+      "requisites": {
+        "hard": [
+          "CBPROG2"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBARCHI",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ARCHI",
+        "suffix": ""
+      },
+      "title": "CBL: Computer Architecture and Organization",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCARCHI",
+        "CCORGAR"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBINTSY",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INTSY",
+        "suffix": ""
+      },
+      "title": "CBL: Introduction to Intelligent Systems",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCINTSY"
+      ],
+      "requisites": {
+        "hard": [
+          "CCDSTRU",
+          "CBDSALG"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..03",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "03"
+      },
+      "title": "Lasallian Core Curriculum 03 (Philosophy of the Human Person)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "PETHREE",
+      "tokens": {
+        "prefix": "PE",
+        "stem": "THREE",
+        "suffix": ""
+      },
+      "title": "Physical Education 3: Dance and Rhythmic Activities",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "PHYSICAL_ED",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "PE1CRDO",
+          "PE2FTEX"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBCLOUD",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "CLOUD",
+        "suffix": ""
+      },
+      "title": "CBL: Cloud Computing",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCCLOUD"
+      ],
+      "requisites": {
+        "hard": [
+          "CBINFOM"
+        ],
+        "soft": [],
+        "co": [
+          "CBWORLD"
+        ]
+      }
+    },
+    {
+      "code": "CBWORLD",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "WORLD",
+        "suffix": ""
+      },
+      "title": "The Contemporary World",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "GEWORLD"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBCLOUD"
+        ]
+      }
+    },
+    {
+      "code": "ST-MATH",
+      "tokens": {
+        "prefix": "ST",
+        "stem": "MATH",
+        "suffix": ""
+      },
+      "title": "Integral Calculus for Computer Science",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "CSMATH1"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBEMC-4",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "EMC",
+        "suffix": "-4"
+      },
+      "title": "CBL: Computing and Agents 4",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCEMC-4"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBINOV2"
+        ]
+      }
+    },
+    {
+      "code": "CBINOV2",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INOV",
+        "suffix": "2"
+      },
+      "title": "CBL: Innovation and Design 2",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCINOV2"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBEMC-4"
+        ]
+      }
+    },
+    {
+      "code": "PEDFOUR",
+      "tokens": {
+        "prefix": "PE",
+        "stem": "DFOUR",
+        "suffix": ""
+      },
+      "title": "Physical Education 4: Individual and Dual Sports",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "PHYSICAL_ED",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "PE1CRDO",
+          "PE2FTEX"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBOPESY",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "OPESY",
+        "suffix": ""
+      },
+      "title": "CBL: Introduction to Operating Systems",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCOPSYS"
+      ],
+      "requisites": {
+        "hard": [
+          "CBARCHI"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBALGCM",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ALGCM",
+        "suffix": ""
+      },
+      "title": "CBL: Algorithms and Complexity",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCALGCM"
+      ],
+      "requisites": {
+        "hard": [
+          "CBDSALG"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "STT101A",
+      "tokens": {
+        "prefix": "STT",
+        "stem": "101",
+        "suffix": "A"
+      },
+      "title": "Foundation Course in Statistics",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "STT101"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBEMC-5",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "EMC",
+        "suffix": "-5"
+      },
+      "title": "CBL: Computing and Agents 5",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCEMC-5"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBPCOMM"
+        ]
+      }
+    },
+    {
+      "code": "CBPCOMM",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "PCOMM",
+        "suffix": ""
+      },
+      "title": "Purposive Communication",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "GEPCOMM"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBEMC-5"
+        ]
+      }
+    },
+    {
+      "code": "LCC..06",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "06"
+      },
+      "title": "Lasallian Core Curriculum 06 (Christianity in Contemporary Society)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBAPDEV",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "APDEV",
+        "suffix": ""
+      },
+      "title": "CBL: Web Application Development",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_APDEV",
+      "equivalents": [
+        "CCAPDEV"
+      ],
+      "requisites": {
+        "hard": [
+          "CBPROG3",
+          "CBINFOM"
+        ],
+        "soft": [],
+        "co": [
+          "CBETHIC",
+          "CBINOV3"
+        ]
+      }
+    },
+    {
+      "code": "CBETHIC",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ETHIC",
+        "suffix": ""
+      },
+      "title": "CBL: Ethics in the Digital Life",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_APDEV",
+      "equivalents": [
+        "GEETHIC"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBAPDEV",
+          "CBINOV3"
+        ]
+      }
+    },
+    {
+      "code": "CBINOV3",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INOV",
+        "suffix": "3"
+      },
+      "title": "CBL: Innovation and Design 3",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_APDEV",
+      "equivalents": [
+        "CCINOV3"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBAPDEV",
+          "CBETHIC"
+        ]
+      }
+    },
+    {
+      "code": "LCC..08",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "08"
+      },
+      "title": "Lasallian Core Curriculum 08 (Lasallian Mission and Vocation)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CSMATH2",
+      "tokens": {
+        "prefix": "CS",
+        "stem": "MATH",
+        "suffix": "2"
+      },
+      "title": "Calculus and Linear Algebra 2 for Computer Science",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCMATH2"
+      ],
+      "requisites": {
+        "hard": [
+          "MTH101A"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBELEC1",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ELEC",
+        "suffix": "1"
+      },
+      "title": "CS Elective 1",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "PROGRAM_ELECTIVE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBSWEG1",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "SWEG",
+        "suffix": "1"
+      },
+      "title": "CBL: Software Engineering 1",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG1",
+      "equivalents": [
+        "CCSWEG1",
+        "CCSWENG"
+      ],
+      "requisites": {
+        "hard": [
+          "CBAPDEV"
+        ],
+        "soft": [],
+        "co": [
+          "CBASEAN",
+          "CBINOV4"
+        ]
+      }
+    },
+    {
+      "code": "CBASEAN",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ASEAN",
+        "suffix": ""
+      },
+      "title": "The Filipino and ASEAN Experience",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG1",
+      "equivalents": [
+        "GEASEAN"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBSWEG1",
+          "CBINOV4"
+        ]
+      }
+    },
+    {
+      "code": "CBINOV4",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "INOV",
+        "suffix": "4"
+      },
+      "title": "CBL: Innovation and Design 4",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG1",
+      "equivalents": [
+        "CCINOV4"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBSWEG1",
+          "CBASEAN"
+        ]
+      }
+    },
+    {
+      "code": "CBRESME",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "RESME",
+        "suffix": ""
+      },
+      "title": "CBL: CS Research Methods",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCRSOME",
+        "CCRESME"
+      ],
+      "requisites": {
+        "hard": [
+          "CBINOV3",
+          "CBALGCM"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBELEC2",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ELEC",
+        "suffix": "2"
+      },
+      "title": "CS Elective 2",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "PROGRAM_ELECTIVE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBSECDV",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "SECDV",
+        "suffix": ""
+      },
+      "title": "CBL: Secure Web Development",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [
+        "CCSECDV"
+      ],
+      "requisites": {
+        "hard": [
+          "CBAPDEV"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBSWEG2",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "SWEG",
+        "suffix": "2"
+      },
+      "title": "CBL: Software Engineering 2",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG2",
+      "equivalents": [
+        "CCSWEG2"
+      ],
+      "requisites": {
+        "hard": [
+          "CBSWEG1"
+        ],
+        "soft": [],
+        "co": [
+          "CBDATSI",
+          "CBADVAI"
+        ]
+      }
+    },
+    {
+      "code": "CBDATSI",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "DATSI",
+        "suffix": ""
+      },
+      "title": "Data Science",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG2",
+      "equivalents": [
+        "CCDATSI"
+      ],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": [
+          "CBSWEG2",
+          "CBADVAI"
+        ]
+      }
+    },
+    {
+      "code": "CBADVAI",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ADVAI",
+        "suffix": ""
+      },
+      "title": "CBL: Advanced Intelligent Systems",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "MAJOR_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "cblGroup": "CBL_TRIAD_SWEG2",
+      "equivalents": [
+        "CCADVAI"
+      ],
+      "requisites": {
+        "hard": [
+          "CBINTSY"
+        ],
+        "soft": [],
+        "co": [
+          "CBSWEG2",
+          "CBDATSI"
+        ]
+      }
+    },
+    {
+      "code": "THS-CB1",
+      "tokens": {
+        "prefix": "THS",
+        "stem": "CB",
+        "suffix": "1"
+      },
+      "title": "Thesis in Computer Science 1",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED",
+      "equivalents": [
+        "CCTHS1"
+      ],
+      "requisites": {
+        "hard": [
+          "CBRESME"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "THS-CB2",
+      "tokens": {
+        "prefix": "THS",
+        "stem": "CB",
+        "suffix": "2"
+      },
+      "title": "Thesis in Computer Science 2",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "THS-CB1"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..10",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "10"
+      },
+      "title": "Lasallian Core Curriculum 10 (Lasallian Core Elective 10)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..11",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "11"
+      },
+      "title": "Lasallian Core Curriculum 11 (Lasallian Core Elective 11)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..12",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "12"
+      },
+      "title": "Lasallian Core Curriculum 12 (Lasallian Core Elective 12)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBELEC3",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "ELEC",
+        "suffix": "3"
+      },
+      "title": "CS Elective 3",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "PROGRAM_ELECTIVE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "THS-CB3",
+      "tokens": {
+        "prefix": "THS",
+        "stem": "CB",
+        "suffix": "3"
+      },
+      "title": "Thesis in Computer Science 3",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "THS-CB2"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "PRCCC01",
+      "tokens": {
+        "prefix": "PRC",
+        "stem": "CC0",
+        "suffix": "1"
+      },
+      "title": "Practicum Orientation and Preparation",
+      "department": "College of Computer Studies",
+      "units": 1,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..13",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "13"
+      },
+      "title": "Lasallian Core Curriculum 13 (Lasallian Core Elective 13)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..14",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "14"
+      },
+      "title": "Lasallian Core Curriculum 14 (Lasallian Core Elective 14)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCC..15",
+      "tokens": {
+        "prefix": "LCC",
+        "stem": "..",
+        "suffix": "15"
+      },
+      "title": "Lasallian Core Curriculum 15 (Lasallian Core Elective 15)",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "LASALLIAN_CORE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "CBSELEC",
+      "tokens": {
+        "prefix": "CB",
+        "stem": "SELEC",
+        "suffix": ""
+      },
+      "title": "CS Free Elective",
+      "department": "College of Computer Studies",
+      "units": 3,
+      "isAcademic": true,
+      "category": "PROGRAM_ELECTIVE",
+      "gradingType": "NUMERIC_4_0",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "PRCCSCI",
+      "tokens": {
+        "prefix": "PRC",
+        "stem": "CSCI",
+        "suffix": ""
+      },
+      "title": "Practicum in Computer Science",
+      "department": "College of Computer Studies",
+      "units": 2,
+      "isAcademic": true,
+      "category": "THESIS_PRACTICUM",
+      "gradingType": "NUMERIC_WITH_DEFERRED",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "CBSWEG1",
+          "PRCCC01",
+          "SAS3000"
+        ],
+        "soft": [],
+        "co": []
+      }
+    }
+  ]
+}

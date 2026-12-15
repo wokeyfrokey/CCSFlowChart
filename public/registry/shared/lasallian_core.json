@@ -1,0 +1,262 @@
+{
+  "catalogVersion": "AY2024-2025.ID124.SIGNED",
+  "scope": "SHARED",
+  "courses": [
+    {
+      "code": "NSTP101",
+      "tokens": {
+        "prefix": "NSTP",
+        "stem": "101",
+        "suffix": ""
+      },
+      "title": "NSTP Orientation (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "NSTP-01",
+      "tokens": {
+        "prefix": "NSTP",
+        "stem": "-0",
+        "suffix": "1"
+      },
+      "title": "National Service Training Program 1",
+      "department": "Student Affairs and Services",
+      "units": 3,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "NSTP101"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "NSTP-02",
+      "tokens": {
+        "prefix": "NSTP",
+        "stem": "-0",
+        "suffix": "2"
+      },
+      "title": "National Service Training Program 2",
+      "department": "Student Affairs and Services",
+      "units": 3,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "NSTP-01"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCLSONE",
+      "tokens": {
+        "prefix": "LCL",
+        "stem": "S",
+        "suffix": "ONE"
+      },
+      "title": "Lasallian Studies 1 (Christian Solidarity)",
+      "department": "Student Affairs and Services",
+      "units": 1,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCLSTWO",
+      "tokens": {
+        "prefix": "LCL",
+        "stem": "S",
+        "suffix": "TWO"
+      },
+      "title": "Lasallian Studies 2 (Christian Solidarity)",
+      "department": "Student Affairs and Services",
+      "units": 1,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "LCLSONE"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LCLSTRI",
+      "tokens": {
+        "prefix": "LCL",
+        "stem": "S",
+        "suffix": "TRI"
+      },
+      "title": "Lasallian Studies 3 (Christian Solidarity)",
+      "department": "Student Affairs and Services",
+      "units": 1,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_UNIT",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "LCLSTWO"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LASARE1",
+      "tokens": {
+        "prefix": "LASARE",
+        "stem": "",
+        "suffix": "1"
+      },
+      "title": "Lasallian Recollection 1 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LASARE2",
+      "tokens": {
+        "prefix": "LASARE",
+        "stem": "",
+        "suffix": "2"
+      },
+      "title": "Lasallian Recollection 2 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "LASARE1"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "LASARE3",
+      "tokens": {
+        "prefix": "LASARE",
+        "stem": "",
+        "suffix": "3"
+      },
+      "title": "Lasallian Recollection 3 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "LASARE2"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "SAS1000",
+      "tokens": {
+        "prefix": "SAS",
+        "stem": "",
+        "suffix": "1000"
+      },
+      "title": "Student Affairs Services 1000 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "SAS2000",
+      "tokens": {
+        "prefix": "SAS",
+        "stem": "",
+        "suffix": "2000"
+      },
+      "title": "Student Affairs Services 2000 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "SAS1000"
+        ],
+        "soft": [],
+        "co": []
+      }
+    },
+    {
+      "code": "SAS3000",
+      "tokens": {
+        "prefix": "SAS",
+        "stem": "",
+        "suffix": "3000"
+      },
+      "title": "Student Affairs Services 3000 (Zero-Unit)",
+      "department": "Student Affairs and Services",
+      "units": 0,
+      "isAcademic": false,
+      "category": "NON_ACADEMIC_ZERO",
+      "gradingType": "PASS_FAIL",
+      "equivalents": [],
+      "requisites": {
+        "hard": [
+          "SAS2000"
+        ],
+        "soft": [],
+        "co": []
+      }
+    }
+  ]
+}

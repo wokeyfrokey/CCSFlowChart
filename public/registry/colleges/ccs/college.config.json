@@ -1,0 +1,30 @@
+{
+  "collegeCode": "CCS",
+  "collegeName": "College of Computer Studies",
+  "failureUnitCap": 27,
+  "programs": [
+    {
+      "programCode": "BSCS",
+      "programTitle": "Bachelor of Science in Computer Science",
+      "plans": [
+        {
+          "academicPlanCode": "BSCS-ST",
+          "planTitle": "BS Computer Science (Software Technology track)",
+          "requiredAcademicUnits": 181,
+          "requiredNonAcademicUnits": 9,
+          "optionalMinorUnits": 18,
+          "prescribedTerms": 12,
+          "priorityPrefixes": ["CB", "CC", "CS", "ST", "LBY", "THS", "PRC", "MTH", "STT", "PE"],
+          "availableFlowcharts": [
+            {
+              "idBatch": "124",
+              "academicYears": "2024–2028",
+              "lastUpdated": "2026-12-15",
+              "flowchartPath": "colleges/ccs/flowcharts/bscs_st_id124.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

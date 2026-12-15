@@ -1,0 +1,54 @@
+{
+  "policyName": "DLSU Student Handbook 2021–2025",
+  "handbookEdition": "2021-2025",
+  "gpa": {
+    "scale": [4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.0],
+    "passingMin": 1.0,
+    "intermediateDecimals": 4,
+    "finalDecimals": 3,
+    "deferredCode": "9.9",
+    "deferredExpiryTerms": 1
+  },
+  "retention": {
+    "retakeRedemptionMinGrade": 2.5,
+    "remainingUnitsExemptionRatio": 0.3,
+    "defaultFailureCaps": {
+      "CCS": 27,
+      "SINGLE_DEGREE": 24,
+      "DOUBLE_DEGREE": 30
+    },
+    "capInclusiveThreshold": true
+  },
+  "honors": {
+    "deansList": {
+      "minAcademicLoadUnits": 12,
+      "minCourseGrade": 2.0,
+      "firstHonorsMinTGPA": 3.4,
+      "secondHonorsMinTGPA": 3.0,
+      "academicPassFailCountsTowardLoad": true,
+      "nonAcademicFailDisqualifies": true
+    },
+    "universityHonors": {
+      "minCompletedTerms": 6,
+      "minTGPA": 3.4,
+      "minCGPA": 3.4,
+      "minHistoricalCourseGrade": 2.0
+    },
+    "joseRizalHonorSociety": {
+      "candidateConsecutiveFirstDL": 6,
+      "fullMemberAllTermsFirstDL": true,
+      "excludeLOATermsFromStreak": true
+    },
+    "latinHonors": {
+      "tiers": [
+        { "tier": "SUMMA_CUM_LAUDE", "label": "Summa Cum Laude", "minCGPA": 3.8 },
+        { "tier": "MAGNA_CUM_LAUDE", "label": "Magna Cum Laude", "minCGPA": 3.6 },
+        { "tier": "CUM_LAUDE", "label": "Cum Laude", "minCGPA": 3.4 },
+        { "tier": "HONORABLE_MENTION", "label": "Honorable Mention", "minCGPA": 3.2 }
+      ],
+      "zeroFailureRequirement": true,
+      "nonAcademicFailDisqualifies": true,
+      "minResidencyRatio": 0.8
+    }
+  }
+}

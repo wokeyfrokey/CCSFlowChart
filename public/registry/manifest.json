@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "activeHandbookPolicy": "policies/handbook_2021_2025.json",
+  "taxonomyPath": "taxonomy/prefix_grammar.json",
+  "sharedCatalogPaths": ["shared/lasallian_core.json"],
+  "colleges": [
+    {
+      "collegeCode": "CCS",
+      "collegeName": "College of Computer Studies",
+      "configPath": "colleges/ccs/college.config.json",
+      "catalogPaths": ["colleges/ccs/catalog_ccs.json"],
+      "enabled": true
+    },
+    {
+      "collegeCode": "GCOE",
+      "collegeName": "Gokongwei College of Engineering",
+      "configPath": "colleges/gcoe/college.config.json",
+      "catalogPaths": ["colleges/gcoe/catalog_gcoe.json"],
+      "enabled": false
+    },
+    {
+      "collegeCode": "RVRCOB",
+      "collegeName": "Ramon V. del Costa College of Business",
+      "configPath": "colleges/rvrcob/college.config.json",
+      "catalogPaths": ["colleges/rvrcob/catalog_rvrcob.json"],
+      "enabled": false
+    }
+  ]
+}

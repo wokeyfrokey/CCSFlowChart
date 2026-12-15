@@ -1,0 +1,250 @@
+/**
+ * ============================================================================
+ * PLAN PERSISTENCE (src/ui/planPersistence.ts)
+ * ----------------------------------------------------------------------------
+ * Versioned localStorage envelope + JSON backup import/export validation.
+ * Keeps browser storage failures from ever crashing the dashboard.
+ * ============================================================================
+ */
+
+import type {
+  CourseEntry,
+  DashboardMode,
+  GradeValue,
+  StudentPlan,
+  TermTab,
+} from '../types/curriculum';
+import type { DashboardSetup } from '../controllers/planMetrics';
+
+export const PLAN_SCHEMA_VERSION = 1;
+export const PLAN_STORAGE_KEY = 'dlsu-flowchart-dashboard-plan-v1';
+
+export interface PersistedPlanEnvelope {
+  schemaVersion: number;
+  plan: StudentPlan;
+  setup: DashboardSetup;
+  lastBackupAt: string | null;
+  savedAt: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const NUMERIC_GRADE_SCALE: readonly number[] = [4, 3.5, 3, 2.5, 2, 1.5, 1, 0];
+
+function sanitizeGrade(raw: unknown): GradeValue {
+  if (raw === '9.9' || raw === 'PASS' || raw === 'FAIL' || raw === 'DROPPED') {
+    return raw;
+  }
+  if (raw === 'PENDING' || raw === undefined || raw === null) return 'PENDING';
+  if (typeof raw === 'number' && NUMERIC_GRADE_SCALE.includes(raw)) {
+    return raw as GradeValue;
+  }
+  return 'PENDING';
+}
+
+function sanitizeCourse(raw: unknown): CourseEntry | null {
+  if (!isRecord(raw)) return null;
+  if (typeof raw.attemptId !== 'string' || typeof raw.courseCode !== 'string') return null;
+  const actualGrade = sanitizeGrade(raw.actualGrade);
+  const creditOrigin =
+    raw.creditOrigin === 'TRANSFER_CREDITED' || raw.creditOrigin === 'CROSS_ENROLLED'
+      ? raw.creditOrigin
+      : 'DLSU';
+  const entry: CourseEntry = {
+    attemptId: raw.attemptId,
+    courseCode: raw.courseCode,
+    courseCodeAliases: Array.isArray(raw.courseCodeAliases)
+      ? raw.courseCodeAliases.filter((v): v is string => typeof v === 'string')
+      : [],
+    title: typeof raw.title === 'string' ? raw.title : raw.courseCode,
+    units: typeof raw.units === 'number' && Number.isFinite(raw.units) ? raw.units : 0,
+    isAcademic: raw.isAcademic !== false,
+    category:
+      typeof raw.category === 'string'
+        ? (raw.category as CourseEntry['category'])
+        : raw.isAcademic === false
+          ? 'NON_ACADEMIC_UNIT'
+          : 'MAJOR_CORE',
+    gradingType:
+      raw.gradingType === 'PASS_FAIL' || raw.gradingType === 'NUMERIC_WITH_DEFERRED'
+        ? raw.gradingType
+        : 'NUMERIC_4_0',
+    ...(typeof raw.cblGroup === 'string' ? { cblGroup: raw.cblGroup } : {}),
+    hardPrereqs: Array.isArray(raw.hardPrereqs)
+      ? raw.hardPrereqs.filter((v): v is string => typeof v === 'string')
+      : [],
+    softPrereqs: Array.isArray(raw.softPrereqs)
+      ? raw.softPrereqs.filter((v): v is string => typeof v === 'string')
+      : [],
+    coReqs: Array.isArray(raw.coReqs)
+      ? raw.coReqs.filter((v): v is string => typeof v === 'string')
+      : [],
+    actualGrade: actualGrade,
+    isHardTruth: actualGrade !== 'PENDING',
+    ...(typeof raw.hardTruthRecordedAt === 'string'
+      ? { hardTruthRecordedAt: raw.hardTruthRecordedAt }
+      : {}),
+    predictedGrade:
+      raw.predictedGrade === null || raw.predictedGrade === undefined
+        ? null
+        : sanitizeGrade(raw.predictedGrade),
+    predictionSource:
+      raw.predictionSource === 'USER_WHAT_IF' || raw.predictionSource === 'SMART_ADVISOR'
+        ? raw.predictionSource
+        : 'NONE',
+    isShiftedOutCourse: raw.isShiftedOutCourse === true,
+    countsTowardCurrentCurriculum: raw.countsTowardCurrentCurriculum !== false,
+    creditOrigin,
+    isCrossEnrolledOrTransfer: creditOrigin !== 'DLSU',
+  };
+  return entry;
+}
+
+function sanitizeTerm(raw: unknown): TermTab | null {
+  if (!isRecord(raw)) return null;
+  if (typeof raw.termId !== 'string' || typeof raw.label !== 'string') return null;
+  if (typeof raw.order !== 'number' || !Number.isFinite(raw.order)) return null;
+  const courses = Array.isArray(raw.courses)
+    ? raw.courses
+        .map(sanitizeCourse)
+        .filter((c): c is CourseEntry => c !== null)
+    : [];
+  return {
+    termId: raw.termId,
+    label: raw.label,
+    order: raw.order,
+    ...(typeof raw.academicYear === 'string' ? { academicYear: raw.academicYear } : {}),
+    isLOA: raw.isLOA === true,
+    courses,
+  };
+}
+
+export function sanitizeStudentPlan(raw: unknown): StudentPlan | null {
+  if (!isRecord(raw)) return null;
+  if (!Array.isArray(raw.terms)) return null;
+  if (
+    typeof raw.collegeCode !== 'string' ||
+    typeof raw.programCode !== 'string' ||
+    typeof raw.academicPlanCode !== 'string' ||
+    typeof raw.idBatch !== 'string'
+  ) {
+    return null;
+  }
+  const terms = raw.terms
+    .map(sanitizeTerm)
+    .filter((t): t is TermTab => t !== null);
+  const mode: DashboardMode = raw.mode === 'PREDICTOR' ? 'PREDICTOR' : 'ACTUAL';
+  return {
+    collegeCode: raw.collegeCode,
+    programCode: raw.programCode,
+    academicPlanCode: raw.academicPlanCode,
+    idBatch: raw.idBatch,
+    mode,
+    terms,
+  };
+}
+
+export function parseSetupPartial(raw: unknown): Partial<DashboardSetup> {
+  if (!isRecord(raw)) return {};
+  const out: Partial<DashboardSetup> = {};
+  if (typeof raw.targetAcademicUnits === 'number' && Number.isFinite(raw.targetAcademicUnits)) {
+    out.targetAcademicUnits = raw.targetAcademicUnits;
+  }
+  if (
+    typeof raw.targetNonAcademicUnits === 'number' &&
+    Number.isFinite(raw.targetNonAcademicUnits)
+  ) {
+    out.targetNonAcademicUnits = raw.targetNonAcademicUnits;
+  }
+  if (typeof raw.includeMinor === 'boolean') out.includeMinor = raw.includeMinor;
+  if (typeof raw.minorUnits === 'number' && Number.isFinite(raw.minorUnits)) {
+    out.minorUnits = raw.minorUnits;
+  }
+  if (
+    raw.defaultCreditOrigin === 'DLSU' ||
+    raw.defaultCreditOrigin === 'TRANSFER_CREDITED' ||
+    raw.defaultCreditOrigin === 'CROSS_ENROLLED'
+  ) {
+    out.defaultCreditOrigin = raw.defaultCreditOrigin;
+  }
+  return out;
+}
+
+export function serializePlanEnvelope(
+  plan: StudentPlan,
+  setup: DashboardSetup,
+  lastBackupAt: string | null,
+): string {
+  const envelope: PersistedPlanEnvelope = {
+    schemaVersion: PLAN_SCHEMA_VERSION,
+    plan,
+    setup,
+    lastBackupAt,
+    savedAt: new Date().toISOString(),
+  };
+  return JSON.stringify(envelope, null, 2);
+}
+
+export function parsePersistedEnvelope(raw: string): {
+  plan: StudentPlan;
+  setup: Partial<DashboardSetup>;
+  lastBackupAt: string | null;
+} | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) return null;
+    if (
+      typeof parsed.schemaVersion === 'number' &&
+      parsed.schemaVersion > PLAN_SCHEMA_VERSION
+    ) {
+      return null;
+    }
+    const plan = sanitizeStudentPlan(parsed.plan ?? parsed);
+    if (!plan) return null;
+    return {
+      plan,
+      setup: parseSetupPartial(parsed.setup),
+      lastBackupAt: typeof parsed.lastBackupAt === 'string' ? parsed.lastBackupAt : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function loadPersistedPlanFromStorage(storage?: Storage): {
+  plan: StudentPlan;
+  setup: Partial<DashboardSetup>;
+  lastBackupAt: string | null;
+} | null {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return null;
+    const raw = store.getItem(PLAN_STORAGE_KEY);
+    if (!raw) return null;
+    return parsePersistedEnvelope(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function savePersistedPlanToStorage(
+  plan: StudentPlan,
+  setup: DashboardSetup,
+  lastBackupAt: string | null,
+  storage?: Storage,
+): void {
+  try {
+    const store =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
+    if (!store) return;
+    store.setItem(
+      PLAN_STORAGE_KEY,
+      serializePlanEnvelope(plan, setup, lastBackupAt),
+    );
+  } catch {
+    /* Storage quota / privacy mode — dashboard stays fully usable in memory. */
+  }
+}

@@ -1,0 +1,167 @@
+/* ============================================================================
+ * DLSU Grade Dashboard — Theme Foundation
+ * Typography: Fraunces (headers) + Source Serif 4 / Newsreader (data, numbers,
+ * course codes) with mandatory `tabular-nums lining-nums` OpenType rules.
+ * Palette: Dark Cyan-Green Light/Dark Mode CSS custom properties.
+ * Source: UI_VISUAL_THEME_AND_MOTION_SPECS.md (specs/dlsu_grade_dashboard_ui_theme_typography_motion_design_specs.md)
+ * ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------------------
+ * 1. Dual-Serif Utility Classes
+ * -------------------------------------------------------------------------- */
+
+.font-dlsu-header {
+  font-family: 'Fraunces', 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-dlsu-data {
+  font-family: 'Source Serif 4', 'Newsreader', 'Lora', 'Charter', Georgia, serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1, 'cv01' 1;
+}
+
+/* Micro-badge legibility guard (Devil's Advocate §2.4): serif text never below
+ * 11px, with slightly widened tracking on tiny pills. */
+.dlsu-micro-badge {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. Dark Cyan-Green Color System — Light Mode
+ * -------------------------------------------------------------------------- */
+
+:root,
+[data-theme='light'] {
+  /* Core Surfaces */
+  --bg-canvas: #f4f7f6; /* Soft cool-mist alabaster */
+  --bg-surface: #ffffff; /* Crisp card & column surface */
+  --bg-surface-elevated: #ebf2f0; /* Subtle cyan-tinted hover/tab well */
+  --border-subtle: #d1dfdc; /* Muted sage-slate border */
+  --border-strong: #9bb8b2;
+
+  /* Brand Dark Cyan-Green Accents */
+  --brand-primary: #064e40; /* Deep Dark Cyan-Green (Header, Primary CTA) */
+  --brand-primary-hover: #086654; /* Interactive hover state */
+  --brand-secondary: #0f766e; /* Rich Teal-Cyan (Active tabs, links) */
+  --brand-tint: #e0f2ee; /* Soft cyan-green pill fill */
+  --brand-tint-text: #04392f;
+
+  /* Typography */
+  --text-primary: #0d1f1c; /* Deep forest-charcoal ink */
+  --text-secondary: #3e5652; /* Muted slate-pine */
+  --text-muted: #68807c;
+
+  /* Semantic Academic Status (Handbook Rules) */
+  --status-pass-bg: #e6f5f0;
+  --status-pass-border: #0d7a5f;
+  --status-pass-text: #064e40;
+
+  --status-fail-bg: #fdf0f0;
+  --status-fail-border: #c83e3e;
+  --status-fail-text: #8f1d1d;
+
+  --status-defer-bg: #fef7e6; /* 9.9 Deferred / Soft Prereq Warning */
+  --status-defer-border: #c98218;
+  --status-defer-text: #7c4a03;
+
+  --status-honor-bg: #fbf5e4; /* Dean's List / Latin Honors Gold Accent */
+  --status-honor-border: #b88924;
+  --status-honor-text: #6e4f0b;
+
+  /* SVG Graph Connectors */
+  --edge-default: #b6cbc6;
+  --edge-upstream: #d97706;
+  --edge-downstream: #0d7a5f;
+  --edge-coreq: #0284c7;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. Dark Cyan-Green Color System — Dark Mode
+ * -------------------------------------------------------------------------- */
+
+[data-theme='dark'] {
+  /* Core Surfaces */
+  --bg-canvas: #071311; /* Deep obsidian-pine canvas */
+  --bg-surface: #0d1f1c; /* Elevated dark cyan-slate card */
+  --bg-surface-elevated: #142d29; /* Hover / interactive wells */
+  --border-subtle: #1e3e38;
+  --border-strong: #2e5c53;
+
+  /* Brand Dark Cyan-Green Accents */
+  --brand-primary: #0a5c4c; /* Rich Dark Cyan-Green header bar */
+  --brand-primary-hover: #0e7561;
+  --brand-secondary: #2dd4bf; /* Luminous seafoam-cyan highlights */
+  --brand-tint: #113831;
+  --brand-tint-text: #99f6e4;
+
+  /* Typography */
+  --text-primary: #ecf5f3; /* Soft warm off-white ink */
+  --text-secondary: #a3c2bc;
+  --text-muted: #6c8f89;
+
+  /* Semantic Academic Status (Dark Mode Calibrated) */
+  --status-pass-bg: #0c2e27;
+  --status-pass-border: #10b981;
+  --status-pass-text: #6ee7b7;
+
+  --status-fail-bg: #2e1114;
+  --status-fail-border: #f43f5e;
+  --status-fail-text: #fda4af;
+
+  --status-defer-bg: #2d200b;
+  --status-defer-border: #f59e0b;
+  --status-defer-text: #fcd34d;
+
+  --status-honor-bg: #29210d;
+  --status-honor-border: #eab308;
+  --status-honor-text: #fde047;
+
+  /* SVG Graph Connectors */
+  --edge-default: #254a43;
+  --edge-upstream: #f59e0b;
+  --edge-downstream: #2dd4bf;
+  --edge-coreq: #38bdf8;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. Base Layer
+ * -------------------------------------------------------------------------- */
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  /* Flicker-free theme cross-fade (Milestone 0 DoD). */
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Source Serif 4', 'Newsreader', Georgia, serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Respect prefers-reduced-motion (Motion spec §3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
