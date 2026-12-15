@@ -83,47 +83,49 @@ only holds the stable fallbacks and label presets.
   brand-secondary brand-tint brand-tintText ink ink-secondary ink-muted`.
   Status colors use CSS vars, e.g. `border-[var(--status-fail-border)]`.
 
-## Deploying to Cloudflare Pages (Stateless)
+## Deploying to Cloudflare (Stateless Workers Static Assets)
 
-The app is **100% static** — no server runtime, SSR, KV or D1. Cloudflare
-just serves the hashed `dist/` bundle from its edge CDN; every byte of user
-state lives in browser `localStorage`, with explicit JSON / Sheets CSV /
-Docs Markdown export & import as the only sync mechanism.
+The app is **100% static** — no server code, SSR, KV or D1. Cloudflare
+serves the hashed `dist/` bundle straight from its edge CDN via **Workers
+Static Assets**; every byte of user state lives in browser `localStorage`,
+with explicit JSON / Sheets CSV / Docs Markdown export & import as the only
+sync mechanism. (Workers Static Assets honor the same Pages-style
+`_headers` / `_redirects` files, so nothing about the edge policy changes.)
 
-One-time setup: `npm i -D wrangler` (or `npm install -g wrangler`) and
-`npx wrangler login`.
+`wrangler` is pinned as a devDependency, so CI and local deploys always use
+the same version.
 
 **Option A — CLI (fastest):**
 
 ```bash
-npm run deploy:pages     # = validate:registry + typecheck + vite build
-                         #   + npx wrangler pages deploy dist
+npx wrangler login       # one-time interactive auth
+npm run deploy           # = validate:registry + typecheck + vite build
+                         #   + npx wrangler deploy
 ```
 
 **Option B — Git integration (recommended for the team):**
-in *Cloudflare Pages → (re)create project → Build and deployment settings*:
+connect the repo to the Cloudflare *Workers* project (Build settings):
 
 | Setting | Value |
 |---|---|
-| Framework preset | None |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | `/` |
+| Deploy command | `npx wrangler deploy` |
+| Node version | from `.nvmrc` (24.x) |
 
-Leave **deploy commands empty** — Pages uploads `dist/` itself. Do **not**
-set a custom deploy command like `npx wrangler deploy`: that is the
-*Workers* verb and ignores Pages config (it fails with "could not detect a
-directory containing static files"). If your project uses Build system v2
-with a custom deploy command, it must be `npx wrangler pages deploy dist`.
+The deploy target is defined entirely by `wrangler.toml`
+(`[assets] directory = "./dist"` + `not_found_handling =
+"single-page-application"`). Do **not** put build output settings anywhere
+else — and never mix a Pages key (`pages_build_output_dir`) into this file:
+`wrangler deploy` is the Workers verb and rejects it.
 
-Node version comes from `.nvmrc`. Because `npm run build` chains
-`validate:registry` and `tsc -b`, **any broken curriculum PR fails the
-Pages build and is never published** — each PR also gets an isolated
-preview URL.
+Because `npm run build` chains `validate:registry` and `tsc -b`, **any
+broken curriculum PR fails the build and is never published**.
 
-Edge policies ship from the repo itself:
+Edge policies ship from the repo itself (supported on Workers Static
+Assets):
 
-- `public/_redirects` — `/* /index.html 200` SPA fallback.
+- SPA fallback: `not_found_handling = "single-page-application"` (plus the
+  Pages-compatible `public/_redirects` belt-and-braces).
 - `public/_headers` — security headers on everything (`nosniff`,
   `X-Frame-Options: DENY`, strict referrer policy); hashed `/assets/*`
   cached **immutable for 1 year**; `/registry/**` revalidated every

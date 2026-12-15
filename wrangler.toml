@@ -1,17 +1,22 @@
 # ============================================================================
-# Cloudflare Pages — stateless static deployment
+# Cloudflare Workers — Static Assets (stateless deployment)
 # ----------------------------------------------------------------------------
-# This app has NO server code, NO KV, NO D1, NO Workers runtime: Cloudflare
-# just serves the hashed `dist/` bundle from its edge CDN. User data lives
-# exclusively in browser localStorage (+ explicit JSON / CSV / Markdown
-# export-import). This file exists so a single command deploys:
+# 100% static: Cloudflare serves the hashed `dist/` bundle from the edge;
+# NO server code, NO KV/D1/runtime state. User data lives only in browser
+# localStorage (+ JSON / CSV / Markdown export-import).
 #
-#   npm run build && npx wrangler pages deploy dist
+# Workers Static Assets honor Pages-style `public/_headers` and
+# `public/_redirects` files, and `not_found_handling` reproduces the SPA
+# fallback, so all M5 edge policies survive unchanged.
 #
-# (or connect the GitHub repo → Cloudflare Pages with build command
-#  `npm run build` and output directory `dist`).
+# Deploy locally:  npm run deploy      (= build + npx wrangler deploy)
+# Git integration: build command `npm run build`, deploy command
+#                  `npx wrangler deploy` (Cloudflare's Workers automation).
 # ============================================================================
 
-name = "dlsu-flowchart-grade-calculator"
-pages_build_output_dir = "dist"
-compatibility_date = "2026-01-01"
+name = "ccsflowchart"
+compatibility_date = "2026-12-15"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
