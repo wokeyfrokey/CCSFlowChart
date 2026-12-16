@@ -74,6 +74,17 @@ import {
 } from '../controllers/smartAdvisorController';
 import type { ScenarioSeverity } from '../types/curriculum';
 import {
+  runMlsAutoSolve,
+  type MlsAutoSolveResult,
+  type MlsImportSummary,
+  type MlsTermSolverMeta,
+} from '../controllers/mlsAutoSolver';
+import {
+  buildPlanFromMls,
+  type MlsCourseRow,
+  type MlsTermRow,
+} from '../parser/mlsParser';
+import {
   loadPersistedPlanFromStorage,
   savePersistedPlanToStorage,
   serializePlanEnvelope,
@@ -85,6 +96,8 @@ interface PlanState {
   plan: StudentPlan;
   setup: DashboardSetup;
   lastBackupAt: string | null;
+  mlsImportSummary: MlsImportSummary | null;
+  mlsTermSolverMeta: Record<string, MlsTermSolverMeta>;
 }
 
 type PlanAction =
@@ -102,6 +115,13 @@ type PlanAction =
   | { type: 'UPDATE_SETUP'; patch: Partial<DashboardSetup> }
   | { type: 'REPLACE_PLAN'; plan: StudentPlan; setup?: DashboardSetup }
   | { type: 'IMPORT_PARSED_PLAN'; plan: StudentPlan }
+  | {
+      type: 'APPLY_MLS_IMPORT';
+      plan: StudentPlan;
+      summary: MlsImportSummary;
+      termSolverMeta: Record<string, MlsTermSolverMeta>;
+    }
+  | { type: 'DISMISS_MLS_SUMMARY' }
   | { type: 'SET_MODE'; mode: DashboardMode }
   | { type: 'SET_PREDICTION'; attemptId: string; grade: GradeValue | null; source: 'USER_WHAT_IF' | 'SMART_ADVISOR' }
   | { type: 'APPLY_PREDICTIONS'; grades: Record<string, GradeValue>; source: 'USER_WHAT_IF' | 'SMART_ADVISOR' }
@@ -231,11 +251,27 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
         ...state,
         plan: action.plan,
         setup: action.setup ?? state.setup,
+        mlsImportSummary: null,
+        mlsTermSolverMeta: {},
       };
     case 'IMPORT_PARSED_PLAN':
       return {
         ...state,
         plan: { ...state.plan, terms: action.plan.terms },
+        mlsImportSummary: null,
+        mlsTermSolverMeta: {},
+      };
+    case 'APPLY_MLS_IMPORT':
+      return {
+        ...state,
+        plan: action.plan,
+        mlsImportSummary: action.summary,
+        mlsTermSolverMeta: action.termSolverMeta,
+      };
+    case 'DISMISS_MLS_SUMMARY':
+      return {
+        ...state,
+        mlsImportSummary: null,
       };
     case 'SET_MODE':
       return { ...state, plan: { ...state.plan, mode: action.mode } };
@@ -295,6 +331,8 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
         plan: action.plan,
         setup: action.setup,
         lastBackupAt: action.lastBackupAt,
+        mlsImportSummary: null,
+        mlsTermSolverMeta: {},
       };
     case 'SET_LAST_BACKUP':
       return { ...state, lastBackupAt: action.timestamp };
@@ -344,6 +382,8 @@ function createInitialState(arg: InitialArg): PlanState {
     plan,
     setup: { ...createDefaultSetup(matchingFlowchart), ...setupPatch },
     lastBackupAt,
+    mlsImportSummary: null,
+    mlsTermSolverMeta: {},
   };
 }
 
@@ -362,6 +402,8 @@ export interface PlanContextValue {
   requiredAcademicUnits: number;
   /** College-specific failure unit cap from the registry, when configured. */
   collegeFailureUnitCap?: number;
+  mlsImportSummary: MlsImportSummary | null;
+  mlsTermSolverMeta: Record<string, MlsTermSolverMeta>;
 
   setGrade: (termId: string, attemptId: string, grade: GradeValue) => void;
   addCourse: (
@@ -390,6 +432,11 @@ export interface PlanContextValue {
   loadSampleFlowchart: () => void;
   resetBlankFlowchart: () => void;
   importParsedPlan: (plan: StudentPlan) => void;
+  importMlsData: (
+    perCourseRows: readonly MlsCourseRow[],
+    perTermRows: readonly MlsTermRow[],
+  ) => MlsAutoSolveResult;
+  dismissMlsSummary: () => void;
   exportBackupJson: () => string;
   importBackupJson: (raw: string) => { ok: true } | { ok: false; error: string };
   markBackedUp: () => void;
@@ -623,6 +670,52 @@ export function PlanProvider({
     dispatch({ type: 'IMPORT_PARSED_PLAN', plan });
   }, []);
 
+  const importMlsData = useCallback(
+    (
+      perCourseRows: readonly MlsCourseRow[],
+      perTermRows: readonly MlsTermRow[],
+    ): MlsAutoSolveResult => {
+      const built = buildPlanFromMls(perCourseRows, perTermRows, repository, {
+        collegeCode: state.plan.collegeCode,
+        programCode: state.plan.programCode,
+        academicPlanCode: state.plan.academicPlanCode,
+        idBatch: state.plan.idBatch,
+        mode: 'ACTUAL',
+      });
+      if (!policy) {
+        throw new Error('PlanProvider requires an active handbook policy.');
+      }
+      const solved = runMlsAutoSolve(
+        built,
+        policy,
+        repository,
+        effectiveAcademicTarget,
+        collegeConfig?.failureUnitCap,
+      );
+      dispatch({
+        type: 'APPLY_MLS_IMPORT',
+        plan: solved.plan,
+        summary: solved.summary,
+        termSolverMeta: solved.termSolverMeta,
+      });
+      return solved;
+    },
+    [
+      repository,
+      state.plan.collegeCode,
+      state.plan.programCode,
+      state.plan.academicPlanCode,
+      state.plan.idBatch,
+      policy,
+      effectiveAcademicTarget,
+      collegeConfig?.failureUnitCap,
+    ],
+  );
+
+  const dismissMlsSummary = useCallback(() => {
+    dispatch({ type: 'DISMISS_MLS_SUMMARY' });
+  }, []);
+
   const exportBackupJson = useCallback(
     () => serializePlanEnvelope(state.plan, state.setup, state.lastBackupAt),
     [state.plan, state.setup, state.lastBackupAt],
@@ -724,6 +817,8 @@ export function PlanProvider({
     metrics,
     requiredAcademicUnits: effectiveAcademicTarget,
     collegeFailureUnitCap: collegeConfig?.failureUnitCap,
+    mlsImportSummary: state.mlsImportSummary,
+    mlsTermSolverMeta: state.mlsTermSolverMeta,
     setGrade,
     addCourse,
     updateCourse,
@@ -739,6 +834,8 @@ export function PlanProvider({
     loadSampleFlowchart,
     resetBlankFlowchart,
     importParsedPlan,
+    importMlsData,
+    dismissMlsSummary,
     exportBackupJson,
     importBackupJson,
     markBackedUp,

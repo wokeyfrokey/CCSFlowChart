@@ -27,25 +27,34 @@ import { usePlan } from './PlanProvider';
 
 export interface GpaSolverModalProps {
   term: TermTab;
+  initialUnknownIds?: readonly string[];
+  initialGpaText?: string;
   onClose: () => void;
 }
 
 const MAX_VISIBLE_COMBOS = 8;
 
-export function GpaSolverModal({ term, onClose }: GpaSolverModalProps) {
+export function GpaSolverModal({
+  term,
+  initialUnknownIds,
+  initialGpaText,
+  onClose,
+}: GpaSolverModalProps) {
   const { applyInferredGrades } = usePlan();
   const reduced = useReducedMotion();
 
   const bearing = useMemo(() => term.courses.filter(isGpaBearing), [term.courses]);
-  const [unknownIds, setUnknownIds] = useState<ReadonlySet<string>>(
-    () =>
-      new Set(
-        term.courses
-          .filter((c) => c.actualGrade === 'UNKNOWN')
-          .map((c) => c.attemptId),
-      ),
-  );
-  const [gpaText, setGpaText] = useState('');
+  const [unknownIds, setUnknownIds] = useState<ReadonlySet<string>>(() => {
+    if (initialUnknownIds && initialUnknownIds.length > 0) {
+      return new Set(initialUnknownIds);
+    }
+    return new Set(
+      term.courses
+        .filter((c) => c.actualGrade === 'UNKNOWN')
+        .map((c) => c.attemptId),
+    );
+  });
+  const [gpaText, setGpaText] = useState(initialGpaText ?? '');
 
   const solved = useMemo(() => {
     if (!gpaText.trim() || unknownIds.size === 0) return null;

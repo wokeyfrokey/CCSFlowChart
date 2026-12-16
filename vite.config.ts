@@ -26,6 +26,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('lucide-react')) return 'vendor-lucide';
+          if (id.includes('xlsx')) return 'vendor-xlsx';
           if (
             id.includes('framer-motion') ||
             id.includes('motion-dom') ||

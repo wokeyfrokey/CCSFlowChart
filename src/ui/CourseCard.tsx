@@ -173,7 +173,7 @@ export function CourseCard({
                 title="Inferred from your official Term GPA by the reverse-solver — edit the grade dropdown to override"
                 data-testid="inferred-badge"
               >
-                INFERRED
+                INFERRED (NGS)
               </span>
             ) : null}
             {course.cblGroup ? (

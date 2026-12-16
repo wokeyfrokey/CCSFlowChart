@@ -34,6 +34,7 @@ export interface HeaderBarProps {
   onExportJson: () => void;
   onImportJson: (rawText: string) => void;
   onOpenTemplates: () => void;
+  onOpenMlsImport: () => void;
   lastBackupAt: string | null;
   courseCount: number;
 }
@@ -62,6 +63,7 @@ export function HeaderBar({
   onExportJson,
   onImportJson,
   onOpenTemplates,
+  onOpenMlsImport,
   lastBackupAt,
   courseCount,
 }: HeaderBarProps) {
@@ -189,6 +191,15 @@ export function HeaderBar({
               {formatBackupTimestamp(lastBackupAt)}
             </span>
 
+            <button
+              type="button"
+              onClick={onOpenMlsImport}
+              className={actionButtonClass}
+              data-testid="open-mls-import-button"
+            >
+              <FileSpreadsheet size={14} aria-hidden="true" />
+              Import MLS XLS
+            </button>
             <button type="button" onClick={onOpenTemplates} className={actionButtonClass}>
               <FileSpreadsheet size={14} aria-hidden="true" />
               Sheets / Docs Import

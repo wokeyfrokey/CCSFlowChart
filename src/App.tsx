@@ -24,6 +24,8 @@ import { CourseTokenBuilder } from './ui/CourseTokenBuilder';
 import { JourneyTabs } from './ui/JourneyTabs';
 import { SmartAdvisorHud } from './ui/SmartAdvisorHud';
 import { TemplateSyncModal } from './ui/TemplateSyncModal';
+import { MlsImportModal } from './ui/MlsImportModal';
+import { MlsImportSummaryBanner } from './ui/MlsImportSummaryBanner';
 import { downloadTextFile } from './ui/download';
 
 /* ---------------------------------------------------------------------------
@@ -44,6 +46,7 @@ function DashboardShell() {
   } = usePlan();
 
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [mlsImportOpen, setMlsImportOpen] = useState(false);
 
   /* Cascading Tier-1 selectors mirror the active plan. */
   const [college, setCollege] = useState(plan.collegeCode);
@@ -197,10 +200,12 @@ function DashboardShell() {
         onExportJson={handleExport}
         onImportJson={handleImport}
         onOpenTemplates={() => setTemplatesOpen(true)}
+        onOpenMlsImport={() => setMlsImportOpen(true)}
         lastBackupAt={lastBackupAt}
         courseCount={courseCount}
       />
       <main className="mx-auto max-w-[1680px] space-y-5 px-4 py-6">
+        <MlsImportSummaryBanner />
         <SetupVariablesStrip />
         <CourseTokenBuilder />
         <JourneyTabs />
@@ -208,6 +213,9 @@ function DashboardShell() {
       </main>
       {templatesOpen ? (
         <TemplateSyncModal onClose={() => setTemplatesOpen(false)} />
+      ) : null}
+      {mlsImportOpen ? (
+        <MlsImportModal onClose={() => setMlsImportOpen(false)} />
       ) : null}
     </div>
   );

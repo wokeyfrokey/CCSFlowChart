@@ -389,11 +389,16 @@ function JourneyMatrix({
  * ------------------------------------------------------------------------- */
 
 function TermStandingCard({ termId }: { termId: string }) {
-  const { metrics, plan, setTermLOA, removeTerm } = usePlan();
+  const { metrics, plan, mlsTermSolverMeta, setTermLOA, removeTerm } = usePlan();
   const [solverOpen, setSolverOpen] = useState(false);
   const summary = metrics.terms.find((t) => t.termId === termId);
   const term = plan.terms.find((t) => t.termId === termId);
   if (!summary || !term) return null;
+
+  const solverMeta = mlsTermSolverMeta[termId];
+  const hasMultipleCombos =
+    Boolean(solverMeta && solverMeta.combinationCount > 1) &&
+    term.courses.some((c) => c.isInferred);
 
   const tierClass =
     summary.deansList === 'FIRST_HONORS'
@@ -411,6 +416,16 @@ function TermStandingCard({ termId }: { termId: string }) {
       <h3 className="font-header text-base font-semibold text-ink">
         Term Standing — {shortTermLabel(term)}
       </h3>
+      {hasMultipleCombos && solverMeta ? (
+        <button
+          type="button"
+          onClick={() => setSolverOpen(true)}
+          data-testid={`switch-solver-combos-${termId}`}
+          className="mt-1 text-left font-dlsu-data text-[11px] font-medium text-brand underline decoration-dotted underline-offset-2 hover:text-brand-hover"
+        >
+          {solverMeta.combinationCount} combinations possible — click to switch
+        </button>
+      ) : null}
       <div className="mt-2 flex items-baseline gap-2">
         <span className="text-xs uppercase tracking-wide text-ink-secondary">TGPA</span>
         <AnimatedStatNumber
@@ -476,7 +491,16 @@ function TermStandingCard({ termId }: { termId: string }) {
         Solve Missing Grades
       </button>
       {solverOpen ? (
-        <GpaSolverModal term={term} onClose={() => setSolverOpen(false)} />
+        <GpaSolverModal
+          term={term}
+          {...(solverMeta
+            ? {
+                initialUnknownIds: solverMeta.unknownAttemptIds,
+                initialGpaText: solverMeta.officialSGPAText,
+              }
+            : {})}
+          onClose={() => setSolverOpen(false)}
+        />
       ) : null}
       <div className="mt-3 flex gap-2">
         <button
