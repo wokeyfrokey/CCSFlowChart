@@ -1,4 +1,7 @@
-# Cloudflare Pages edge headers — static, stateless deployment policy.
+# Cloudflare Workers Static Assets edge headers — static, stateless policy.
+# (SPA fallback is NOT here: wrangler.toml `not_found_handling =
+# "single-page-application"` covers it; a `_redirects` catch-all would loop,
+# Workers API error 100324, against html_handling.)
 
 # Security headers on every response.
 /*

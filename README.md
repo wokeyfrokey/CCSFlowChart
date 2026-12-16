@@ -89,8 +89,10 @@ The app is **100% static** — no server code, SSR, KV or D1. Cloudflare
 serves the hashed `dist/` bundle straight from its edge CDN via **Workers
 Static Assets**; every byte of user state lives in browser `localStorage`,
 with explicit JSON / Sheets CSV / Docs Markdown export & import as the only
-sync mechanism. (Workers Static Assets honor the same Pages-style
-`_headers` / `_redirects` files, so nothing about the edge policy changes.)
+sync mechanism. `public/_headers` ships the edge policy (supported on Workers
+Static Assets); SPA routing is handled by `not_found_handling` in
+`wrangler.toml` — there is deliberately **no** `_redirects` file: a Pages-style
+catch-all loops against Workers html_handling (deploy API error 100324).
 
 `wrangler` is pinned as a devDependency, so CI and local deploys always use
 the same version.
@@ -124,8 +126,9 @@ broken curriculum PR fails the build and is never published**.
 Edge policies ship from the repo itself (supported on Workers Static
 Assets):
 
-- SPA fallback: `not_found_handling = "single-page-application"` (plus the
-  Pages-compatible `public/_redirects` belt-and-braces).
+- SPA fallback: `not_found_handling = "single-page-application"` in
+  `wrangler.toml` (this replaces the old Pages `_redirects` catch-all, which
+  Workers rejects as an infinite loop).
 - `public/_headers` — security headers on everything (`nosniff`,
   `X-Frame-Options: DENY`, strict referrer policy); hashed `/assets/*`
   cached **immutable for 1 year**; `/registry/**` revalidated every

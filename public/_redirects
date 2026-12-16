@@ -1,4 +1,0 @@
-# Cloudflare Pages SPA fallback — the dashboard is a single-page app with
-# state-based navigation; any direct/refreshed URL must serve index.html so
-# deep links (and preview deployments) never 404. Zero backend involved.
-/* /index.html 200

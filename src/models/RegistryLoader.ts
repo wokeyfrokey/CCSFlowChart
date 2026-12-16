@@ -113,12 +113,25 @@ async function fetchJson(path: string): Promise<unknown> {
   if (res.status === 404) {
     throw new Error(
       `Curriculum pack "${path}" is missing from this deployment (404). ` +
-        `If a junior just edited public/registry/, the Pages preview may ` +
+        `If a junior just edited public/registry/, the deployment may ` +
         `still be building — or the manifest references a stale file.`,
     );
   }
   if (!res.ok) {
     throw new Error(`Registry fetch failed (${res.status}) for "${path}"`);
+  }
+  // On Workers Static Assets a missing file is answered by the SPA fallback
+  // (200 + index.html), never a 404 — so sniff the content type to give the
+  // accurate "missing pack" message instead of "invalid JSON".
+  const ctype = res.headers.get('content-type') ?? '';
+  if (ctype && !ctype.includes('json')) {
+    throw new Error(
+      `Curriculum pack "${path}" is missing from this deployment — the ` +
+        `server answered with ${ctype || 'a non-JSON type'} (SPA fallback ` +
+        `served index.html). If a junior just edited public/registry/, the ` +
+        `deployment may still be building — or the manifest references a ` +
+        `stale file.`,
+    );
   }
   try {
     return (await res.json()) as unknown;

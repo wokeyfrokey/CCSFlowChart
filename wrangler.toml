@@ -5,16 +5,15 @@
 # NO server code, NO KV/D1/runtime state. User data lives only in browser
 # localStorage (+ JSON / CSV / Markdown export-import).
 #
-# Workers Static Assets honor Pages-style `public/_headers` and
-# `public/_redirects` files, and `not_found_handling` reproduces the SPA
-# fallback, so all M5 edge policies survive unchanged.
+# SPA fallback comes from not_found_handling below. Do NOT re-add a Pages
+# `_redirects` catch-all: against Workers html_handling it loops (API 100324).
 #
 # Deploy locally:  npm run deploy      (= build + npx wrangler deploy)
-# Git integration: build command `npm run build`, deploy command
-#                  `npx wrangler deploy` (Cloudflare's Workers automation).
+# Git integration: build `npm run build`, deploy `npx wrangler deploy`.
+# The Worker name MUST equal the dashboard project name (ccsflowchart3),
+# otherwise Workers Builds overrides it and opens a fix-up PR.
 # ============================================================================
-
-name = "ccsflowchart"
+name = "ccsflowchart3"
 compatibility_date = "2026-12-15"
 
 [assets]
