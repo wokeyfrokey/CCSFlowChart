@@ -38,6 +38,10 @@ export interface CourseCardProps {
   termId: string;
   course: CourseEntry;
   onRetake?: (course: CourseEntry) => void;
+  /** Two-step deletion: parent owns which attempt is confirming so at most
+   *  one card shows the bar at a time (clicking another 🗑 swaps it). */
+  deleteConfirming?: boolean;
+  onAskDelete?: (attemptId: string | null) => void;
 }
 
 function gradeOptionsFor(course: CourseEntry): readonly GradeValue[] {
@@ -66,7 +70,13 @@ function gradeToneClasses(grade: GradeValue): string {
   return 'border-[var(--status-pass-border)] bg-[var(--status-pass-bg)] text-[var(--status-pass-text)]';
 }
 
-export function CourseCard({ termId, course, onRetake }: CourseCardProps) {
+export function CourseCard({
+  termId,
+  course,
+  onRetake,
+  deleteConfirming = false,
+  onAskDelete,
+}: CourseCardProps) {
   const { plan, lockMap, setGrade, removeCourse, setPrediction, setMode } = usePlan();
   const reduced = useReducedMotion();
   const [historyUnlocked, setHistoryUnlocked] = useState(false);
@@ -267,14 +277,47 @@ export function CourseCard({ termId, course, onRetake }: CourseCardProps) {
               RETAKE
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={() => removeCourse(termId, course.attemptId)}
-            className="rounded-lg border border-strong p-1.5 text-ink-muted transition-colors hover:border-[var(--status-fail-border)] hover:text-[var(--status-fail-text)]"
-            aria-label={`Remove ${course.courseCode}`}
-          >
-            <Trash2 size={13} />
-          </button>
+          {deleteConfirming ? (
+            <div
+              role="group"
+              aria-label={`Confirm delete ${course.courseCode}`}
+              data-testid={`delete-confirm-${course.attemptId}`}
+              className="flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-950/60 px-2 py-1"
+            >
+              <span className="text-xs font-semibold text-[var(--status-fail-text)]">
+                Delete {course.courseCode}?
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  removeCourse(termId, course.attemptId);
+                  onAskDelete?.(null);
+                }}
+                className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white transition-colors hover:bg-red-500"
+                data-testid={`delete-yes-${course.attemptId}`}
+              >
+                Yes
+              </button>
+              <button
+                type="button"
+                onClick={() => onAskDelete?.(null)}
+                className="rounded-md border border-red-500/40 px-2 py-0.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-red-900/40 hover:text-ink"
+                data-testid={`delete-no-${course.attemptId}`}
+              >
+                No
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onAskDelete?.(course.attemptId)}
+              className="rounded-lg border border-strong p-1.5 text-ink-muted transition-colors hover:border-[var(--status-fail-border)] hover:text-[var(--status-fail-text)]"
+              aria-label={`Remove ${course.courseCode}`}
+              data-testid={`delete-request-${course.attemptId}`}
+            >
+              <Trash2 size={13} />
+            </button>
+          )}
         </div>
       </div>
 

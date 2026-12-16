@@ -16,45 +16,18 @@ import { BookPlus, PencilLine } from 'lucide-react';
 import { DLSU_MOTION } from './motionTokens';
 import { categoryBadgeLabel, formatUnits, shortTermLabel } from './presenters';
 import { usePlan } from './PlanProvider';
+import { useCourseTokenCascade } from './useCourseTokenCascade';
 
 export function CourseTokenBuilder() {
   const { controller, plan, addCourse } = usePlan();
   const reduced = useReducedMotion();
 
-  const [prefix, setPrefix] = useState('');
-  const [stem, setStem] = useState('');
-  const [suffix, setSuffix] = useState('');
+  const cascade = useCourseTokenCascade();
+  const { prefix, setPrefix, stem, setStem, suffix, setSuffix } = cascade;
+  const { prefixes, stems, suffixes } = cascade;
   const [customMode, setCustomMode] = useState(false);
   const [customCode, setCustomCode] = useState('');
   const [termId, setTermId] = useState('');
-
-  const priorityPrefixes = useMemo(() => {
-    const spec = controller
-      .getAcademicPlans(plan.collegeCode, plan.programCode)
-      .find((p) => p.academicPlanCode === plan.academicPlanCode);
-    return spec?.priorityPrefixes ?? [];
-  }, [controller, plan.collegeCode, plan.programCode, plan.academicPlanCode]);
-
-  const prefixes = useMemo(
-    () => controller.getDropdownPrefixes(priorityPrefixes),
-    [controller, priorityPrefixes],
-  );
-  const stems = useMemo(
-    () => (prefix ? controller.getDropdownStems(prefix) : []),
-    [controller, prefix],
-  );
-  const suffixes = useMemo(
-    () => (prefix && stem ? controller.getDropdownSuffixes(prefix, stem) : []),
-    [controller, prefix, stem],
-  );
-
-  // Cascading invalidation: choosing a prefix resets the stem & suffix.
-  useEffect(() => {
-    setStem((prev) => (stems.includes(prev) ? prev : ''));
-  }, [stems]);
-  useEffect(() => {
-    setSuffix((prev) => (suffixes.includes(prev) ? prev : ''));
-  }, [suffixes]);
 
   const sortedTerms = useMemo(
     () => [...plan.terms].sort((a, b) => a.order - b.order),
@@ -65,20 +38,18 @@ export function CourseTokenBuilder() {
     if (firstTerm && !termId) setTermId(firstTerm.termId);
   }, [sortedTerms, termId]);
 
-  const draft = useMemo(() => {
-    if (customMode) {
-      const trimmed = customCode.trim().toUpperCase();
-      if (!trimmed) return null;
-      return controller.assembleCourseDraft({
-        prefix: '',
-        stem: '',
-        suffix: '',
-        customOverride: trimmed,
-      });
-    }
-    if (!prefix) return null;
-    return controller.assembleCourseDraft({ prefix, stem, suffix });
-  }, [controller, customMode, customCode, prefix, stem, suffix]);
+  const customDraft = useMemo(() => {
+    if (!customMode) return null;
+    const trimmed = customCode.trim().toUpperCase();
+    if (!trimmed) return null;
+    return controller.assembleCourseDraft({
+      prefix: '',
+      stem: '',
+      suffix: '',
+      customOverride: trimmed,
+    });
+  }, [controller, customMode, customCode]);
+  const draft = customMode ? customDraft : cascade.draft;
 
   const canAdd = Boolean(draft && termId);
 

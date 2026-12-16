@@ -33,6 +33,7 @@ import type { GraphEdge } from '../engine/graphEngine';
 import { traceRequisiteChain } from '../engine/graphEngine';
 import { DLSU_MOTION } from './motionTokens';
 import { CourseCard } from './CourseCard';
+import { InlineAddCourseCard } from './InlineAddCourseCard';
 import { RetakeModal } from './RetakeModal';
 import { AnimatedStatNumber } from './AnimatedStatNumber';
 import { formatGpa, shortTermLabel } from './presenters';
@@ -490,6 +491,9 @@ function TermDetail({ termId }: { termId: string }) {
     termId: string;
     course: CourseEntry;
   } | null>(null);
+  // Two-step delete gate: at most ONE card may show the confirm bar at a
+  // time — requesting deletion on another card swaps the confirmation over.
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   if (!term) return null;
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]" data-testid={`term-view-${termId}`}>
@@ -500,7 +504,8 @@ function TermDetail({ termId }: { termId: string }) {
         </p>
         {term.courses.length === 0 ? (
           <p className="rounded-xl border border-dashed border-strong p-6 text-center text-sm text-ink-muted">
-            Empty term — add courses with the token builder above.
+            Empty term — add courses with the card below or the token builder
+            above.
           </p>
         ) : null}
         {term.courses.map((course) => (
@@ -509,8 +514,13 @@ function TermDetail({ termId }: { termId: string }) {
             termId={termId}
             course={course}
             onRetake={(c) => setRetakeTarget({ termId, course: c })}
+            deleteConfirming={confirmDeleteId === course.attemptId}
+            onAskDelete={(attemptId) =>
+              setConfirmDeleteId((prev) => (prev === attemptId ? null : attemptId))
+            }
           />
         ))}
+        <InlineAddCourseCard term={term} />
       </div>
       <TermStandingCard termId={termId} />
       {retakeTarget ? (
@@ -612,7 +622,7 @@ export function JourneyTabs() {
             onFocusCode={setFocusedCode}
           />
         ) : (
-          <TermDetail termId={activeTab} />
+          <TermDetail key={activeTab} termId={activeTab} />
         )}
       </div>
     </section>
