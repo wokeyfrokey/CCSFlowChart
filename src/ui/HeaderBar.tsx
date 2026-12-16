@@ -35,6 +35,8 @@ export interface HeaderBarProps {
   onImportJson: (rawText: string) => void;
   onOpenTemplates: () => void;
   onOpenMlsImport: () => void;
+  activePage?: 'FLOWCHART' | 'PREDICTION';
+  onPageChange?: (page: 'FLOWCHART' | 'PREDICTION') => void;
   lastBackupAt: string | null;
   courseCount: number;
 }
@@ -64,6 +66,8 @@ export function HeaderBar({
   onImportJson,
   onOpenTemplates,
   onOpenMlsImport,
+  activePage = 'FLOWCHART',
+  onPageChange,
   lastBackupAt,
   courseCount,
 }: HeaderBarProps) {
@@ -177,6 +181,42 @@ export function HeaderBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {onPageChange ? (
+              <div
+                role="tablist"
+                aria-label="Workspace view"
+                className="inline-flex items-center rounded-full border border-emerald-800/70 bg-[#0b1f1a] p-0.5"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activePage === 'FLOWCHART'}
+                  data-testid="nav-tab-flowchart"
+                  onClick={() => onPageChange('FLOWCHART')}
+                  className={`font-dlsu-data rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    activePage === 'FLOWCHART'
+                      ? 'bg-white text-brand shadow-sm'
+                      : 'text-emerald-100/80 hover:text-white'
+                  }`}
+                >
+                  Flowchart
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activePage === 'PREDICTION'}
+                  data-testid="nav-tab-prediction"
+                  onClick={() => onPageChange('PREDICTION')}
+                  className={`font-dlsu-data rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    activePage === 'PREDICTION'
+                      ? 'bg-white text-brand shadow-sm'
+                      : 'text-emerald-100/80 hover:text-white'
+                  }`}
+                >
+                  Prediction
+                </button>
+              </div>
+            ) : null}
             <span
               className={`font-dlsu-data dlsu-micro-badge inline-flex items-center gap-1 rounded-full border px-2.5 py-1 ${
                 backupNeeded

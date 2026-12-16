@@ -8,6 +8,7 @@
  */
 
 import type {
+  AcademicNumericGrade,
   CourseEntry,
   DashboardMode,
   GradeValue,
@@ -15,6 +16,13 @@ import type {
   TermTab,
 } from '../types/curriculum';
 import type { DashboardSetup } from '../controllers/planMetrics';
+import {
+  buildMinorPresetCourses,
+  createDefaultPredictionConfig,
+  type MinorCourseSlot,
+  type MinorPresetId,
+  type PredictionConfig,
+} from '../controllers/predictionSimulator';
 
 export const PLAN_SCHEMA_VERSION = 1;
 export const PLAN_STORAGE_KEY = 'dlsu-flowchart-dashboard-plan-v1';
@@ -25,6 +33,7 @@ export interface PersistedPlanEnvelope {
   setup: DashboardSetup;
   lastBackupAt: string | null;
   savedAt: string;
+  prediction?: PredictionConfig;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -180,10 +189,98 @@ export function parseSetupPartial(raw: unknown): Partial<DashboardSetup> {
   return out;
 }
 
+export function sanitizePredictionConfig(raw: unknown): PredictionConfig {
+  const defaults = createDefaultPredictionConfig();
+  if (!isRecord(raw)) return defaults;
+
+  const whatIfGrades: Record<string, AcademicNumericGrade> = {};
+  if (isRecord(raw.whatIfGrades)) {
+    for (const [k, v] of Object.entries(raw.whatIfGrades)) {
+      if (typeof v === 'number' && NUMERIC_GRADE_SCALE.includes(v)) {
+        whatIfGrades[k] = v as AcademicNumericGrade;
+      }
+    }
+  }
+
+  const averageAssumedGrade =
+    typeof raw.averageAssumedGrade === 'number' &&
+    Number.isFinite(raw.averageAssumedGrade) &&
+    raw.averageAssumedGrade >= 0 &&
+    raw.averageAssumedGrade <= 4
+      ? raw.averageAssumedGrade
+      : defaults.averageAssumedGrade;
+
+  const worstCaseFailImpact = raw.worstCaseFailImpact === true;
+  const customTargetCgpa =
+    typeof raw.customTargetCgpa === 'string'
+      ? raw.customTargetCgpa
+      : defaults.customTargetCgpa;
+
+  let minor = defaults.minor;
+  if (isRecord(raw.minor)) {
+    const preset: MinorPresetId =
+      raw.minor.preset === 'STANDARD_12' ||
+      raw.minor.preset === 'EXTENDED_15' ||
+      raw.minor.preset === 'FULL_TRACK_18' ||
+      raw.minor.preset === 'CUSTOM'
+        ? raw.minor.preset
+        : defaults.minor.preset;
+    const gradeMode = raw.minor.gradeMode === 'PER_COURSE' ? 'PER_COURSE' : 'BATCH';
+    const batchGrade =
+      typeof raw.minor.batchGrade === 'number' &&
+      NUMERIC_GRADE_SCALE.includes(raw.minor.batchGrade)
+        ? (raw.minor.batchGrade as AcademicNumericGrade)
+        : defaults.minor.batchGrade;
+    const overlapUnits =
+      typeof raw.minor.overlapUnits === 'number' &&
+      Number.isFinite(raw.minor.overlapUnits) &&
+      raw.minor.overlapUnits >= 0
+        ? raw.minor.overlapUnits
+        : 0;
+    const courses: MinorCourseSlot[] = Array.isArray(raw.minor.courses)
+      ? raw.minor.courses
+          .filter(isRecord)
+          .map((c, idx) => ({
+            id: typeof c.id === 'string' ? c.id : `minor-slot-${idx + 1}`,
+            code: typeof c.code === 'string' ? c.code : `MINOR-${idx + 1}`,
+            units:
+              typeof c.units === 'number' && Number.isFinite(c.units) && c.units > 0
+                ? c.units
+                : 3.0,
+            targetTermId:
+              typeof c.targetTermId === 'string' ? c.targetTermId : 'y4-t3',
+            expectedGrade:
+              typeof c.expectedGrade === 'number' &&
+              NUMERIC_GRADE_SCALE.includes(c.expectedGrade)
+                ? (c.expectedGrade as AcademicNumericGrade)
+                : batchGrade,
+          }))
+      : buildMinorPresetCourses(4, batchGrade);
+
+    minor = {
+      enabled: raw.minor.enabled === true,
+      preset,
+      overlapUnits,
+      gradeMode,
+      batchGrade,
+      courses,
+    };
+  }
+
+  return {
+    whatIfGrades,
+    averageAssumedGrade,
+    worstCaseFailImpact,
+    customTargetCgpa,
+    minor,
+  };
+}
+
 export function serializePlanEnvelope(
   plan: StudentPlan,
   setup: DashboardSetup,
   lastBackupAt: string | null,
+  prediction?: PredictionConfig,
 ): string {
   const envelope: PersistedPlanEnvelope = {
     schemaVersion: PLAN_SCHEMA_VERSION,
@@ -191,6 +288,7 @@ export function serializePlanEnvelope(
     setup,
     lastBackupAt,
     savedAt: new Date().toISOString(),
+    ...(prediction ? { prediction } : {}),
   };
   return JSON.stringify(envelope, null, 2);
 }
@@ -199,6 +297,7 @@ export function parsePersistedEnvelope(raw: string): {
   plan: StudentPlan;
   setup: Partial<DashboardSetup>;
   lastBackupAt: string | null;
+  prediction?: PredictionConfig;
 } | null {
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -215,6 +314,9 @@ export function parsePersistedEnvelope(raw: string): {
       plan,
       setup: parseSetupPartial(parsed.setup),
       lastBackupAt: typeof parsed.lastBackupAt === 'string' ? parsed.lastBackupAt : null,
+      ...(isRecord(parsed.prediction)
+        ? { prediction: sanitizePredictionConfig(parsed.prediction) }
+        : {}),
     };
   } catch {
     return null;
@@ -225,6 +327,7 @@ export function loadPersistedPlanFromStorage(storage?: Storage): {
   plan: StudentPlan;
   setup: Partial<DashboardSetup>;
   lastBackupAt: string | null;
+  prediction?: PredictionConfig;
 } | null {
   try {
     const store =
@@ -243,6 +346,7 @@ export function savePersistedPlanToStorage(
   setup: DashboardSetup,
   lastBackupAt: string | null,
   storage?: Storage,
+  prediction?: PredictionConfig,
 ): void {
   try {
     const store =
@@ -250,7 +354,7 @@ export function savePersistedPlanToStorage(
     if (!store) return;
     store.setItem(
       PLAN_STORAGE_KEY,
-      serializePlanEnvelope(plan, setup, lastBackupAt),
+      serializePlanEnvelope(plan, setup, lastBackupAt, prediction),
     );
   } catch {
     /* Storage quota / privacy mode — dashboard stays fully usable in memory. */

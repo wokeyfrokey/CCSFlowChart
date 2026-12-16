@@ -85,6 +85,10 @@ import {
   type MlsTermRow,
 } from '../parser/mlsParser';
 import {
+  createDefaultPredictionConfig,
+  type PredictionConfig,
+} from '../controllers/predictionSimulator';
+import {
   loadPersistedPlanFromStorage,
   savePersistedPlanToStorage,
   serializePlanEnvelope,
@@ -98,6 +102,7 @@ interface PlanState {
   lastBackupAt: string | null;
   mlsImportSummary: MlsImportSummary | null;
   mlsTermSolverMeta: Record<string, MlsTermSolverMeta>;
+  predictionConfig: PredictionConfig;
 }
 
 type PlanAction =
@@ -122,13 +127,22 @@ type PlanAction =
       termSolverMeta: Record<string, MlsTermSolverMeta>;
     }
   | { type: 'DISMISS_MLS_SUMMARY' }
+  | { type: 'UPDATE_PREDICTION_CONFIG'; updater: (prev: PredictionConfig) => PredictionConfig }
+  | { type: 'RESET_PREDICTION_CONFIG' }
+  | { type: 'COMMIT_PREDICTION_TO_FLOWCHART' }
   | { type: 'SET_MODE'; mode: DashboardMode }
   | { type: 'SET_PREDICTION'; attemptId: string; grade: GradeValue | null; source: 'USER_WHAT_IF' | 'SMART_ADVISOR' }
   | { type: 'APPLY_PREDICTIONS'; grades: Record<string, GradeValue>; source: 'USER_WHAT_IF' | 'SMART_ADVISOR' }
   | { type: 'APPLY_SCENARIO'; severity: ScenarioSeverity; historicalCgpa: number | null }
   | { type: 'CLEAR_PREDICTIONS' }
   | { type: 'PROMOTE_PREDICTIONS'; attemptId?: string }
-  | { type: 'RESTORE_STATE'; plan: StudentPlan; setup: DashboardSetup; lastBackupAt: string | null }
+  | {
+      type: 'RESTORE_STATE';
+      plan: StudentPlan;
+      setup: DashboardSetup;
+      lastBackupAt: string | null;
+      predictionConfig?: PredictionConfig;
+    }
   | { type: 'SET_LAST_BACKUP'; timestamp: string | null };
 
 function planReducer(state: PlanState, action: PlanAction): PlanState {
@@ -273,6 +287,78 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
         ...state,
         mlsImportSummary: null,
       };
+    case 'UPDATE_PREDICTION_CONFIG':
+      return {
+        ...state,
+        predictionConfig: action.updater(state.predictionConfig),
+      };
+    case 'RESET_PREDICTION_CONFIG':
+      return {
+        ...state,
+        predictionConfig: createDefaultPredictionConfig(),
+      };
+    case 'COMMIT_PREDICTION_TO_FLOWCHART': {
+      let nextTerms = state.plan.terms;
+      for (const term of state.plan.terms) {
+        for (const course of term.courses) {
+          const whatIf = state.predictionConfig.whatIfGrades[course.attemptId];
+          if (
+            whatIf !== undefined &&
+            (course.actualGrade === 'PENDING' || course.actualGrade === 'UNKNOWN')
+          ) {
+            nextTerms = updateCourseGrade(nextTerms, term.termId, course.attemptId, whatIf);
+          }
+        }
+      }
+      let nextSetup = state.setup;
+      if (state.predictionConfig.minor.enabled) {
+        const { courses: minorCourses, gradeMode, batchGrade, overlapUnits } =
+          state.predictionConfig.minor;
+        const totalMinorUnits = minorCourses.reduce((s, c) => s + Math.max(0, c.units), 0);
+        const netMinorUnits = Math.max(0, totalMinorUnits - Math.max(0, overlapUnits));
+        for (const slot of minorCourses) {
+          const targetTerm =
+            nextTerms.find((t) => t.termId === slot.targetTermId) ??
+            nextTerms[nextTerms.length - 1];
+          if (!targetTerm) continue;
+          const grade = gradeMode === 'PER_COURSE' ? slot.expectedGrade : batchGrade;
+          nextTerms = addCourseToTerm(
+            nextTerms,
+            targetTerm.termId,
+            {
+              source: 'PREFIX_GRAMMAR_FALLBACK',
+              code: slot.code.trim() || 'MINOR',
+              title: `${slot.code.trim() || 'Minor'} (Minor Elective)`,
+              name: `${slot.code.trim() || 'Minor'} (Minor Elective)`,
+              category: 'MINOR_ELECTIVE',
+              units: slot.units,
+              displayUnits: String(slot.units),
+              isAcademic: true,
+              countsTowardDeansLoad: true,
+              gradingType: 'NUMERIC_4_0',
+              supportsDeferred99: false,
+              allowedGrades: [4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.0],
+              aliases: [],
+              suggestedHardPrereqs: [],
+              suggestedSoftPrereqs: [],
+              suggestedCoReqs: [],
+              requisites: { hard: [], soft: [], co: [] },
+            },
+            { grade, creditOrigin: 'DLSU' },
+          );
+        }
+        nextSetup = {
+          ...state.setup,
+          includeMinor: true,
+          minorUnits: netMinorUnits,
+        };
+      }
+      return {
+        ...state,
+        plan: { ...state.plan, terms: nextTerms },
+        setup: nextSetup,
+      };
+    }
     case 'SET_MODE':
       return { ...state, plan: { ...state.plan, mode: action.mode } };
     case 'SET_PREDICTION':
@@ -333,6 +419,7 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
         lastBackupAt: action.lastBackupAt,
         mlsImportSummary: null,
         mlsTermSolverMeta: {},
+        predictionConfig: action.predictionConfig ?? createDefaultPredictionConfig(),
       };
     case 'SET_LAST_BACKUP':
       return { ...state, lastBackupAt: action.timestamp };
@@ -354,6 +441,7 @@ function createInitialState(arg: InitialArg): PlanState {
   let plan: StudentPlan | null = initialPlan ?? null;
   let setupPatch: Partial<DashboardSetup> = initialSetup ?? {};
   let lastBackupAt: string | null = null;
+  let predictionConfig: PredictionConfig = createDefaultPredictionConfig();
 
   if (!plan && persist) {
     const stored = loadPersistedPlanFromStorage();
@@ -361,6 +449,7 @@ function createInitialState(arg: InitialArg): PlanState {
       plan = stored.plan;
       setupPatch = { ...stored.setup, ...setupPatch };
       lastBackupAt = stored.lastBackupAt;
+      if (stored.prediction) predictionConfig = stored.prediction;
     }
   }
   if (!plan) {
@@ -384,6 +473,7 @@ function createInitialState(arg: InitialArg): PlanState {
     lastBackupAt,
     mlsImportSummary: null,
     mlsTermSolverMeta: {},
+    predictionConfig,
   };
 }
 
@@ -404,6 +494,10 @@ export interface PlanContextValue {
   collegeFailureUnitCap?: number;
   mlsImportSummary: MlsImportSummary | null;
   mlsTermSolverMeta: Record<string, MlsTermSolverMeta>;
+  predictionConfig: PredictionConfig;
+  updatePredictionConfig: (updater: (prev: PredictionConfig) => PredictionConfig) => void;
+  resetPredictionConfig: () => void;
+  commitPredictionToFlowchart: () => void;
 
   setGrade: (termId: string, attemptId: string, grade: GradeValue) => void;
   addCourse: (
@@ -529,8 +623,14 @@ export function PlanProvider({
 
   useEffect(() => {
     if (!persist) return;
-    savePersistedPlanToStorage(state.plan, state.setup, state.lastBackupAt);
-  }, [persist, state.plan, state.setup, state.lastBackupAt]);
+    savePersistedPlanToStorage(
+      state.plan,
+      state.setup,
+      state.lastBackupAt,
+      undefined,
+      state.predictionConfig,
+    );
+  }, [persist, state.plan, state.setup, state.lastBackupAt, state.predictionConfig]);
 
   const setGrade = useCallback(
     (termId: string, attemptId: string, grade: GradeValue) => {
@@ -716,9 +816,30 @@ export function PlanProvider({
     dispatch({ type: 'DISMISS_MLS_SUMMARY' });
   }, []);
 
+  const updatePredictionConfig = useCallback(
+    (updater: (prev: PredictionConfig) => PredictionConfig) => {
+      dispatch({ type: 'UPDATE_PREDICTION_CONFIG', updater });
+    },
+    [],
+  );
+
+  const resetPredictionConfig = useCallback(() => {
+    dispatch({ type: 'RESET_PREDICTION_CONFIG' });
+  }, []);
+
+  const commitPredictionToFlowchart = useCallback(() => {
+    dispatch({ type: 'COMMIT_PREDICTION_TO_FLOWCHART' });
+  }, []);
+
   const exportBackupJson = useCallback(
-    () => serializePlanEnvelope(state.plan, state.setup, state.lastBackupAt),
-    [state.plan, state.setup, state.lastBackupAt],
+    () =>
+      serializePlanEnvelope(
+        state.plan,
+        state.setup,
+        state.lastBackupAt,
+        state.predictionConfig,
+      ),
+    [state.plan, state.setup, state.lastBackupAt, state.predictionConfig],
   );
 
   const markBackedUp = useCallback(() => {
@@ -794,6 +915,7 @@ export function PlanProvider({
         plan: parsed.plan,
         setup,
         lastBackupAt: parsed.lastBackupAt,
+        ...(parsed.prediction ? { predictionConfig: parsed.prediction } : {}),
       });
       return { ok: true };
     },
@@ -819,6 +941,10 @@ export function PlanProvider({
     collegeFailureUnitCap: collegeConfig?.failureUnitCap,
     mlsImportSummary: state.mlsImportSummary,
     mlsTermSolverMeta: state.mlsTermSolverMeta,
+    predictionConfig: state.predictionConfig,
+    updatePredictionConfig,
+    resetPredictionConfig,
+    commitPredictionToFlowchart,
     setGrade,
     addCourse,
     updateCourse,

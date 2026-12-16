@@ -26,6 +26,7 @@ import { SmartAdvisorHud } from './ui/SmartAdvisorHud';
 import { TemplateSyncModal } from './ui/TemplateSyncModal';
 import { MlsImportModal } from './ui/MlsImportModal';
 import { MlsImportSummaryBanner } from './ui/MlsImportSummaryBanner';
+import { PredictionPage } from './ui/PredictionPage';
 import { downloadTextFile } from './ui/download';
 
 /* ---------------------------------------------------------------------------
@@ -47,6 +48,7 @@ function DashboardShell() {
 
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [mlsImportOpen, setMlsImportOpen] = useState(false);
+  const [activePage, setActivePage] = useState<'FLOWCHART' | 'PREDICTION'>('FLOWCHART');
 
   /* Cascading Tier-1 selectors mirror the active plan. */
   const [college, setCollege] = useState(plan.collegeCode);
@@ -201,15 +203,23 @@ function DashboardShell() {
         onImportJson={handleImport}
         onOpenTemplates={() => setTemplatesOpen(true)}
         onOpenMlsImport={() => setMlsImportOpen(true)}
+        activePage={activePage}
+        onPageChange={setActivePage}
         lastBackupAt={lastBackupAt}
         courseCount={courseCount}
       />
       <main className="mx-auto max-w-[1680px] space-y-5 px-4 py-6">
-        <MlsImportSummaryBanner />
-        <SetupVariablesStrip />
-        <CourseTokenBuilder />
-        <JourneyTabs />
-        <SmartAdvisorHud />
+        {activePage === 'PREDICTION' ? (
+          <PredictionPage />
+        ) : (
+          <>
+            <MlsImportSummaryBanner />
+            <SetupVariablesStrip />
+            <CourseTokenBuilder />
+            <JourneyTabs />
+            <SmartAdvisorHud />
+          </>
+        )}
       </main>
       {templatesOpen ? (
         <TemplateSyncModal onClose={() => setTemplatesOpen(false)} />
