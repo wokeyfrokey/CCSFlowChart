@@ -56,7 +56,7 @@ function gradeOptionsFor(course: CourseEntry): readonly GradeValue[] {
 }
 
 function gradeToneClasses(grade: GradeValue): string {
-  if (grade === 'PENDING') return 'border-subtle bg-elevated text-ink-muted';
+  if (grade === 'PENDING' || grade === 'UNKNOWN') return 'border-subtle bg-elevated text-ink-muted';
   if (grade === 'DROPPED') return 'border-subtle bg-elevated text-ink-muted';
   if (grade === '9.9') {
     return 'border-[var(--status-defer-border)] bg-[var(--status-defer-bg)] text-[var(--status-defer-text)]';
@@ -134,7 +134,7 @@ export function CourseCard({
             </span>
             {untaken && !predictor ? (
               <span className="dlsu-micro-badge rounded border border-subtle bg-canvas text-ink-muted">
-                UNTAKEN
+                {course.actualGrade === 'UNKNOWN' ? 'UNKNOWN' : 'UNTAKEN'}
               </span>
             ) : null}
             {untaken && predictor && course.predictedGrade !== null ? (
@@ -167,6 +167,15 @@ export function CourseCard({
                 NON-ACAD
               </span>
             ) : null}
+            {course.isInferred ? (
+              <span
+                className="dlsu-micro-badge rounded border border-[var(--status-defer-border)] bg-[var(--status-defer-bg)] text-[var(--status-defer-text)]"
+                title="Inferred from your official Term GPA by the reverse-solver — edit the grade dropdown to override"
+                data-testid="inferred-badge"
+              >
+                INFERRED
+              </span>
+            ) : null}
             {course.cblGroup ? (
               <span
                 className="dlsu-micro-badge rounded border border-[var(--edge-coreq)] bg-brand-tint text-brand-tintText"
@@ -195,7 +204,7 @@ export function CourseCard({
           <p className="mt-0.5 truncate text-xs text-ink-muted" title={course.title}>
             {course.title}
           </p>
-          {untaken && !predictor ? (
+          {untaken && !predictor && course.actualGrade === 'PENDING' ? (
             <button
               type="button"
               onClick={() => setMode('PREDICTOR')}

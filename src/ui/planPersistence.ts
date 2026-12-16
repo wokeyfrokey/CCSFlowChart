@@ -34,7 +34,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const NUMERIC_GRADE_SCALE: readonly number[] = [4, 3.5, 3, 2.5, 2, 1.5, 1, 0];
 
 function sanitizeGrade(raw: unknown): GradeValue {
-  if (raw === '9.9' || raw === 'PASS' || raw === 'FAIL' || raw === 'DROPPED') {
+  if (
+    raw === '9.9' ||
+    raw === 'PASS' ||
+    raw === 'FAIL' ||
+    raw === 'DROPPED' ||
+    raw === 'UNKNOWN'
+  ) {
     return raw;
   }
   if (raw === 'PENDING' || raw === undefined || raw === null) return 'PENDING';
@@ -82,7 +88,9 @@ function sanitizeCourse(raw: unknown): CourseEntry | null {
       ? raw.coReqs.filter((v): v is string => typeof v === 'string')
       : [],
     actualGrade: actualGrade,
-    isHardTruth: actualGrade !== 'PENDING',
+    // Mirrors updateCourseInTerm: 'PENDING' and 'UNKNOWN' rows stay editable.
+    isHardTruth: actualGrade !== 'PENDING' && actualGrade !== 'UNKNOWN',
+    ...(raw.isInferred === true ? { isInferred: true } : {}),
     ...(typeof raw.hardTruthRecordedAt === 'string'
       ? { hardTruthRecordedAt: raw.hardTruthRecordedAt }
       : {}),

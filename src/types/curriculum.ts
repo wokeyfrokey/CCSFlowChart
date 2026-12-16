@@ -33,10 +33,19 @@ export type AcademicNumericGrade = 4.0 | 3.5 | 3.0 | 2.5 | 2.0 | 1.5 | 1.0 | 0.0
  *  - '9.9'     Deferred (Thesis/Practicum only, Sec. 10.3.1).
  *  - 'PASS'    Passed (non-academic or academic pass/fail course).
  *  - 'FAIL'    Failed (non-academic or academic pass/fail course).
- *  - 'DROPPED' Officially dropped within weeks 1–4 (excluded everywhere).
- *  - 'PENDING' Not yet graded / planned future course (excluded everywhere).
+ *  - 'DROPPED' Officially dropped/withdrawn within weeks 1–4 (excluded everywhere).
+ *  - 'PENDING' Not yet taken (excluded from all GPA math).
+ *  - 'UNKNOWN' Taken this term but the grade is unknown ('?' in the UI) —
+ *              excluded from engine TGPA/CGPA until resolved, but counted in
+ *              the Term GPA Reverse-Solver's denominator (U_total).
  */
-export type SpecialGradeMark = '9.9' | 'PASS' | 'FAIL' | 'DROPPED' | 'PENDING';
+export type SpecialGradeMark =
+  | '9.9'
+  | 'PASS'
+  | 'FAIL'
+  | 'DROPPED'
+  | 'PENDING'
+  | 'UNKNOWN';
 
 export type GradeValue = AcademicNumericGrade | SpecialGradeMark;
 
@@ -110,6 +119,11 @@ export interface CourseEntry {
   /* ------------- Layer 2: CANVAS-STYLE PREDICTOR (what-if overlay) ------- */
   predictedGrade: GradeValue | null;
   predictionSource: PredictionSource;
+
+  /** Layer 1 grade written by the Term GPA Reverse-Solver (discrete DLSU
+   *  grade inferred from the official float TGPA). Cleared automatically the
+   *  moment the student edits the grade dropdown manually. */
+  isInferred?: boolean;
 
   /* --------------------- Handbook edge-case flags ------------------------ */
   /** Sec. 2.5.2 — shiftee courses outside the new curriculum: counted in

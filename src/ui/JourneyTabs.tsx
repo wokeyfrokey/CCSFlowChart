@@ -23,6 +23,7 @@ import {
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   CalendarRange,
+  Calculator,
   Moon,
   Plus,
   Trash2,
@@ -33,6 +34,7 @@ import type { GraphEdge } from '../engine/graphEngine';
 import { traceRequisiteChain } from '../engine/graphEngine';
 import { DLSU_MOTION } from './motionTokens';
 import { CourseCard } from './CourseCard';
+import { GpaSolverModal } from './GpaSolverModal';
 import { InlineAddCourseCard } from './InlineAddCourseCard';
 import { RetakeModal } from './RetakeModal';
 import { AnimatedStatNumber } from './AnimatedStatNumber';
@@ -388,6 +390,7 @@ function JourneyMatrix({
 
 function TermStandingCard({ termId }: { termId: string }) {
   const { metrics, plan, setTermLOA, removeTerm } = usePlan();
+  const [solverOpen, setSolverOpen] = useState(false);
   const summary = metrics.terms.find((t) => t.termId === termId);
   const term = plan.terms.find((t) => t.termId === termId);
   if (!summary || !term) return null;
@@ -462,6 +465,19 @@ function TermStandingCard({ termId }: { termId: string }) {
           Term not complete — pending grades remain.
         </p>
       )}
+      <button
+        type="button"
+        onClick={() => setSolverOpen(true)}
+        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand-secondary/60 bg-brand-tint px-2 py-1.5 text-xs font-semibold text-brand-tintText transition-colors hover:bg-elevated"
+        title="Missing grades? Infer every valid DLSU grade combination from your official Term GPA"
+        data-testid={`solve-grades-button-${termId}`}
+      >
+        <Calculator size={13} />
+        Solve Missing Grades
+      </button>
+      {solverOpen ? (
+        <GpaSolverModal term={term} onClose={() => setSolverOpen(false)} />
+      ) : null}
       <div className="mt-3 flex gap-2">
         <button
           type="button"

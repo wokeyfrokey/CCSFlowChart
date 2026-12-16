@@ -22,6 +22,7 @@ import {
 import type { CatalogRepository } from '../models/CatalogRepository';
 import type { HandbookPolicy } from '../types/registry';
 import type {
+  AcademicNumericGrade,
   CourseEntry,
   DashboardMode,
   GradeValue,
@@ -33,6 +34,7 @@ import {
   addCourseToTerm,
   addLOATerm,
   addTerm,
+  applyInferredGradesToTerm,
   removeCourseFromTerm,
   removeTerm,
   retakeCourse,
@@ -90,6 +92,7 @@ type PlanAction =
   | { type: 'ADD_COURSE'; termId: string; profile: Parameters<typeof addCourseToTerm>[2]; options?: BuildCourseEntryOptions }
   | { type: 'UPDATE_COURSE'; termId: string; attemptId: string; patch: CourseEntryPatch }
   | { type: 'SET_GRADE'; termId: string; attemptId: string; grade: GradeValue }
+  | { type: 'APPLY_INFERRED'; termId: string; grades: Record<string, AcademicNumericGrade> }
   | { type: 'REMOVE_COURSE'; termId: string; attemptId: string }
   | { type: 'RETAKE'; sourceTermId: string; attemptId: string; targetTermId: string; grade?: GradeValue }
   | { type: 'ADD_TERM'; input?: AddTermInput }
@@ -151,6 +154,18 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
             action.termId,
             action.attemptId,
             action.grade,
+          ),
+        },
+      };
+    case 'APPLY_INFERRED':
+      return {
+        ...state,
+        plan: {
+          ...state.plan,
+          terms: applyInferredGradesToTerm(
+            state.plan.terms,
+            action.termId,
+            action.grades,
           ),
         },
       };
@@ -356,6 +371,10 @@ export interface PlanContextValue {
   ) => void;
   updateCourse: (termId: string, attemptId: string, patch: CourseEntryPatch) => void;
   removeCourse: (termId: string, attemptId: string) => void;
+  applyInferredGrades: (
+    termId: string,
+    grades: Record<string, AcademicNumericGrade>,
+  ) => void;
   retakeCourse: (
     sourceTermId: string,
     attemptId: string,
@@ -499,6 +518,13 @@ export function PlanProvider({
   const removeCourse = useCallback((termId: string, attemptId: string) => {
     dispatch({ type: 'REMOVE_COURSE', termId, attemptId });
   }, []);
+
+  const applyInferredGrades = useCallback(
+    (termId: string, grades: Record<string, AcademicNumericGrade>) => {
+      dispatch({ type: 'APPLY_INFERRED', termId, grades });
+    },
+    [],
+  );
 
   const retake = useCallback(
     (
@@ -702,6 +728,7 @@ export function PlanProvider({
     addCourse,
     updateCourse,
     removeCourse,
+    applyInferredGrades,
     retakeCourse: retake,
     addTerm: addTermAction,
     addLOATerm: addLOATermAction,

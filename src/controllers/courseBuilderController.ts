@@ -16,6 +16,7 @@ import type {
   DegreeProgramSpec,
 } from '../types/registry';
 import type {
+  AcademicNumericGrade,
   CourseCategory,
   CourseEntry,
   CreditOrigin,
@@ -26,6 +27,7 @@ import type {
 } from '../types/curriculum';
 import {
   assembleCourseCode,
+  isHardTruthFor,
   parseGradeInput,
   resolveCourseProfile,
   getAllowedGradeOptions,
@@ -357,7 +359,7 @@ export function buildCourseEntry(
 
   const actualGrade: GradeValue =
     options.grade === undefined ? 'PENDING' : parseGradeInput(options.grade);
-  const isHardTruth = actualGrade !== 'PENDING';
+  const isHardTruth = isHardTruthFor(actualGrade);
   const creditOrigin = options.creditOrigin ?? 'DLSU';
 
   return {
@@ -424,7 +426,10 @@ export function updateCourseInTerm(
           attemptId: course.attemptId,
         };
         if (Object.prototype.hasOwnProperty.call(patch, 'actualGrade')) {
-          updated.isHardTruth = updated.actualGrade !== 'PENDING';
+          // 'PENDING' = not yet taken; 'UNKNOWN' = taken but ungraded — both
+          // stay editable (not locked hard truths) until a real grade lands.
+          updated.isHardTruth =
+            updated.actualGrade !== 'PENDING' && updated.actualGrade !== 'UNKNOWN';
           if (updated.isHardTruth) {
             updated.hardTruthRecordedAt =
               patch.hardTruthRecordedAt ?? new Date().toISOString();
@@ -444,9 +449,29 @@ export function updateCourseGrade(
   attemptId: string,
   grade: GradeValue | string | number,
 ): TermTab[] {
+  // Any manual dropdown edit overwrites solver-written history.
   return updateCourseInTerm(terms, termId, attemptId, {
     actualGrade: parseGradeInput(grade),
+    isInferred: false,
   });
+}
+
+/** Term GPA Reverse-Solver: writes a chosen combination of discrete DLSU
+ *  grades as inferred history (isInferred badge survives until the student
+ *  manually edits that course's grade). */
+export function applyInferredGradesToTerm(
+  terms: readonly TermTab[],
+  termId: string,
+  grades: Readonly<Record<string, AcademicNumericGrade>>,
+): TermTab[] {
+  let result: readonly TermTab[] = terms;
+  for (const [attemptId, grade] of Object.entries(grades)) {
+    result = updateCourseInTerm(result, termId, attemptId, {
+      actualGrade: grade,
+      isInferred: true,
+    });
+  }
+  return result.map((term) => term);
 }
 
 export function removeCourseFromTerm(
@@ -502,7 +527,7 @@ export function retakeCourse(
 
   const actualGrade: GradeValue =
     options.grade === undefined ? 'PENDING' : parseGradeInput(options.grade);
-  const isHardTruth = actualGrade !== 'PENDING';
+  const isHardTruth = isHardTruthFor(actualGrade);
   const retakeEntry: CourseEntry = {
     ...source,
     attemptId: retakeId,

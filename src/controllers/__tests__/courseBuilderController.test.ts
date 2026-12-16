@@ -5,6 +5,7 @@ import type { TermTab } from '../../types/curriculum';
 import {
   CourseBuilderController,
   addCourseToTerm,
+  applyInferredGradesToTerm,
   addLOATerm,
   addTerm,
   buildCourseEntry,
@@ -140,7 +141,13 @@ describe('courseUnitResolver — auto-unit, category and grade options', () => {
     expect(nstp01.isAcademic).toBe(false);
     expect(nstp01.category).toBe('NON_ACADEMIC_UNIT');
     expect(nstp01.displayUnits).toBe('(3)');
-    expect(nstp01.allowedGrades).toEqual(['PENDING', 'PASS', 'FAIL', 'DROPPED']);
+    expect(nstp01.allowedGrades).toEqual([
+      'PENDING',
+      'UNKNOWN',
+      'PASS',
+      'FAIL',
+      'DROPPED',
+    ]);
 
     const nstp101 = resolveCourseProfile(repository, { rawCode: 'NSTP101' });
     expect(nstp101.units).toBe(0);
@@ -164,7 +171,13 @@ describe('courseUnitResolver — auto-unit, category and grade options', () => {
     expect(profile.category).toBe('NON_ACADEMIC_UNIT');
     expect(profile.gradingType).toBe('PASS_FAIL');
     expect(profile.displayUnits).toBe('(3)');
-    expect(profile.allowedGrades).toEqual(['PENDING', 'PASS', 'FAIL', 'DROPPED']);
+    expect(profile.allowedGrades).toEqual([
+      'PENDING',
+      'UNKNOWN',
+      'PASS',
+      'FAIL',
+      'DROPPED',
+    ]);
   });
 
   it('enables 9.9 deferred grading only for thesis/practicum courses', () => {
@@ -248,6 +261,38 @@ describe('courseBuilderController — pure term-tab state reducers', () => {
 
     terms = removeCourseFromTerm(terms, 'y1-t1', 'a-1');
     expect(terms.find((t) => t.termId === 'y1-t1')!.courses).toHaveLength(0);
+  });
+
+  it('UNKNOWN rows stay unlocked; solver Apply locks inferred grades; manual edits clear the flag', () => {
+    let terms = emptyTerms();
+    terms = addCourseToTerm(terms, 'y1-t1', profile, {
+      attemptId: 'inf-1',
+      grade: '3.5',
+    });
+    terms = addCourseToTerm(terms, 'y1-t1', profile, {
+      attemptId: 'inf-2',
+      grade: 'UNKNOWN',
+    });
+    const term = () => terms.find((t) => t.termId === 'y1-t1')!;
+
+    // An UNKNOWN placeholder is not graded history — stays editable.
+    const unknownRow = term().courses.find((c) => c.attemptId === 'inf-2')!;
+    expect(unknownRow.actualGrade).toBe('UNKNOWN');
+    expect(unknownRow.isHardTruth).toBe(false);
+    expect(term().courses.find((c) => c.attemptId === 'inf-1')!.isHardTruth).toBe(true);
+
+    // Solver Apply: discrete grade written as locked, INFERRED history.
+    terms = applyInferredGradesToTerm(terms, 'y1-t1', { 'inf-2': 2.5 });
+    const applied = term().courses.find((c) => c.attemptId === 'inf-2')!;
+    expect(applied.actualGrade).toBe(2.5);
+    expect(applied.isHardTruth).toBe(true);
+    expect(applied.isInferred).toBe(true);
+
+    // Manual dropdown override clears the inference flag.
+    terms = updateCourseGrade(terms, 'y1-t1', 'inf-2', '3.0');
+    const manual = term().courses.find((c) => c.attemptId === 'inf-2')!;
+    expect(manual.actualGrade).toBe(3.0);
+    expect(manual.isInferred).toBe(false);
   });
 
   it('creates a retake as a new attemptId while keeping the failed history row', () => {

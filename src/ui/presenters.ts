@@ -42,6 +42,8 @@ export function gradeOptionLabel(grade: GradeValue): string {
   if (typeof grade === 'number') return grade.toFixed(1);
   if (grade === 'PASS') return 'PASS';
   if (grade === 'FAIL') return 'FAIL';
+  if (grade === 'UNKNOWN') return 'UNKNOWN (?)';
+  if (grade === 'DROPPED') return 'DROPPED (W)';
   return grade;
 }
 

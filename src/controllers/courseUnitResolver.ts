@@ -19,6 +19,7 @@ export type ResolvedCourseSource = 'OFFICIAL_CATALOG' | 'PREFIX_GRAMMAR_FALLBACK
 
 export const STANDARD_NUMERIC_GRADE_OPTIONS: readonly GradeValue[] = [
   'PENDING',
+  'UNKNOWN',
   4.0,
   3.5,
   3.0,
@@ -32,6 +33,7 @@ export const STANDARD_NUMERIC_GRADE_OPTIONS: readonly GradeValue[] = [
 
 export const DEFERRED_GRADE_OPTIONS: readonly GradeValue[] = [
   'PENDING',
+  'UNKNOWN',
   4.0,
   3.5,
   3.0,
@@ -46,6 +48,7 @@ export const DEFERRED_GRADE_OPTIONS: readonly GradeValue[] = [
 
 export const PASS_FAIL_GRADE_OPTIONS: readonly GradeValue[] = [
   'PENDING',
+  'UNKNOWN',
   'PASS',
   'FAIL',
   'DROPPED',
@@ -116,6 +119,13 @@ export function parseUnitsInput(raw: string | number | undefined | null): {
 }
 
 /** Parses template grade notation into a canonical GradeValue. */
+/** Hard-truth lock rule: a row becomes untouchable graded history only once
+ *  a grade-bearing mark lands. 'PENDING' (not yet taken) and 'UNKNOWN'
+ *  (taken, grade missing — the reverse-solver's variable) stay editable. */
+export function isHardTruthFor(grade: GradeValue): boolean {
+  return grade !== 'PENDING' && grade !== 'UNKNOWN';
+}
+
 export function parseGradeInput(raw: string | number | undefined | null): GradeValue {
   if (raw === undefined || raw === null) return 'PENDING';
   if (typeof raw === 'number') {
@@ -131,6 +141,7 @@ export function parseGradeInput(raw: string | number | undefined | null): GradeV
   if (text === 'P' || text === 'PASS' || text === 'PASSED') return 'PASS';
   if (text === 'F' || text === 'FAIL' || text === 'FAILED') return 'FAIL';
   if (text === 'DROPPED' || text === 'DROP' || text === 'W') return 'DROPPED';
+  if (text === '?' || text === 'UNKNOWN' || text === 'UNKN') return 'UNKNOWN';
   if (text === '9.9') return '9.9';
   const numeric = Number(text);
   if (Number.isFinite(numeric)) {
@@ -148,6 +159,7 @@ export function formatGradeValue(grade: GradeValue): string {
   if (grade === 'PASS') return 'P';
   if (grade === 'FAIL') return 'F';
   if (grade === 'PENDING') return 'PENDING';
+  if (grade === 'UNKNOWN') return '?';
   if (grade === 'DROPPED') return 'DROPPED';
   if (grade === '9.9') return '9.9';
   return typeof grade === 'number' ? grade.toFixed(1) : String(grade);
