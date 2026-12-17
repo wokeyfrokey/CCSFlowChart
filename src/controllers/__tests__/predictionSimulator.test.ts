@@ -3,6 +3,7 @@ import {
   buildMinorPresetCourses,
   computePredictionSimulation,
   createDefaultPredictionConfig,
+  createExtraGeSlot,
   evaluateHonorsStanding,
 } from '../predictionSimulator';
 import type { CourseEntry, StudentPlan } from '../../types/curriculum';
@@ -137,5 +138,54 @@ describe('predictionSimulator', () => {
     const scl = evaluateHonorsStanding(3.85);
     expect(scl.tierCode).toBe('SUMMA_CUM_LAUDE');
     expect(scl.nextTierLabel).toBeNull();
+  });
+
+  it('layers dummy GE slots onto scenarios at the assumed grade without mutating baseline', () => {
+    const plan = makePlan(); // 6u @ 3.0 completed, 6u PENDING remaining
+    const config = createDefaultPredictionConfig();
+    config.averageAssumedGrade = 3.0;
+    config.extraGeSlots = [
+      createExtraGeSlot('ge-1', 1, 3, 4.0),
+    ];
+
+    const res = computePredictionSimulation(plan, config);
+
+    // Best: (18 + (6 + 3) * 4.0) / (12 + 3) = 54 / 15 = 3.600
+    expect(res.scenarios.best.projectedCgpa).toBeCloseTo(3.6, 5);
+    expect(res.scenarios.best.extraGeUnits).toBe(3);
+    expect(res.scenarios.best.extraGeShift).toBeCloseTo(3.6 - 3.5, 5);
+    expect(res.scenarios.best.totalAcademicUnits).toBe(15);
+
+    // Worst @ 1.0: (18 + (6 + 3) * 1.0) / 15 = 27 / 15 = 1.800
+    expect(res.scenarios.worst.projectedCgpa).toBeCloseTo(1.8, 5);
+
+    // Baseline (no GE) Best is 3.500 → GE adds exactly +0.100
+    config.extraGeSlots = [];
+    const noGe = computePredictionSimulation(plan, config);
+    expect(noGe.scenarios.best.projectedCgpa).toBeCloseTo(3.5, 5);
+    expect(noGe.scenarios.best.extraGeShift).toBe(0);
+
+    // Combined sandbox total uses per-slot expected grades (4.0 here).
+    expect(res.extraGeBreakdown.totalUnits).toBe(3);
+    expect(res.extraGeBreakdown.qualityPoints).toBe(12);
+    expect(res.extraGeBreakdown.combinedUnits).toBe(15);
+    expect(res.extraGeBreakdown.combinedCgpa).toBeCloseTo(48 / 15, 5);
+
+    // Flowchart plan object is never mutated.
+    expect(res.remainingUnits).toBe(6);
+  });
+
+  it('counts extra GE units toward the Custom Target required average', () => {
+    const plan = makePlan();
+    const config = createDefaultPredictionConfig();
+    config.customTargetCgpa = '3.500';
+    config.extraGeSlots = [createExtraGeSlot('ge-1', 1, 3, 4.0)];
+    const res = computePredictionSimulation(plan, config);
+    // Future units = 6 remaining + 3 GE = 9
+    expect(res.customTarget.totalFutureUnits).toBe(9);
+    // Total all units = 6 completed + 9 future = 15; required avg
+    // (3.5 * 15 - 18) / 9 = 34.5 / 9 = 3.833 ≤ 4.0 → achievable
+    expect(res.customTarget.requiredAverageGrade).toBeCloseTo(34.5 / 9, 5);
+    expect(res.customTarget.achievable).toBe(true);
   });
 });

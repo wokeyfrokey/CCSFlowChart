@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Crosshair,
   GraduationCap,
+  Layers,
   Plus,
   RotateCcw,
   Save,
@@ -31,9 +32,12 @@ import {
 } from '../constants/dlsuConstants';
 import type { AcademicNumericGrade } from '../types/curriculum';
 import {
+  EXTRA_GE_UNIT_OPTIONS,
   MINOR_PRESETS,
   buildMinorPresetCourses,
   computePredictionSimulation,
+  createExtraGeSlot,
+  type ExtraGeSlot,
   type MinorPresetId,
   type ScenarioProjection,
 } from '../controllers/predictionSimulator';
@@ -100,6 +104,16 @@ function ScenarioCard({
                 <TrendingDown size={11} />
               )}
               {formatSignedDelta(scenario.minorShift)} minor
+            </span>
+          ) : null}
+          {scenario.extraGeUnits > 0 ? (
+            <span
+              data-testid={`scenario-ge-${scenario.id.toLowerCase()}`}
+              className="font-dlsu-data inline-flex items-center gap-0.5 rounded-full border border-emerald-800/70 bg-[#0b1f1a] px-2 py-0.5 text-[11px] font-semibold text-emerald-200"
+            >
+              <Plus size={11} />
+              {scenario.extraGeUnits}u · {formatSignedDelta(scenario.extraGeShift)}
+              {' extra GE'}
             </span>
           ) : null}
         </div>
@@ -214,6 +228,47 @@ export function PredictionPage() {
     window.setTimeout(() => setCommittedBanner(false), 3000);
   };
 
+  const lastTermId = sortedTerms[sortedTerms.length - 1]?.termId;
+
+  const addGeSlot = (units: number): void => {
+    updatePredictionConfig((prev) => ({
+      ...prev,
+      extraGeSlots: [
+        ...prev.extraGeSlots,
+        createExtraGeSlot(
+          `ge-slot-${Date.now().toString(36)}-${prev.extraGeSlots.length}`,
+          prev.extraGeSlots.length + 1,
+          units,
+          4.0,
+          lastTermId,
+        ),
+      ],
+    }));
+  };
+
+  const patchGeSlot = (id: string, patch: Partial<ExtraGeSlot>): void => {
+    updatePredictionConfig((prev) => ({
+      ...prev,
+      extraGeSlots: prev.extraGeSlots.map((s) =>
+        s.id === id ? { ...s, ...patch } : s,
+      ),
+    }));
+  };
+
+  const removeGeSlot = (id: string): void => {
+    updatePredictionConfig((prev) => ({
+      ...prev,
+      extraGeSlots: prev.extraGeSlots.filter((s) => s.id !== id),
+    }));
+  };
+
+  const setAllGeGrades = (grade: AcademicNumericGrade): void => {
+    updatePredictionConfig((prev) => ({
+      ...prev,
+      extraGeSlots: prev.extraGeSlots.map((s) => ({ ...s, expectedGrade: grade })),
+    }));
+  };
+
   return (
     <div className="space-y-6" data-testid="prediction-page">
       {/* Top Baseline & Sandbox Controls */}
@@ -232,6 +287,9 @@ export function PredictionPage() {
             ) · <strong>{sim.remainingUnits}u</strong> remaining in flowchart
             {sim.minorBreakdown.enabled
               ? ` · +${sim.minorBreakdown.netAddedUnits}u net minor`
+              : ''}
+            {sim.extraGeBreakdown.count > 0
+              ? ` · +${sim.extraGeBreakdown.totalUnits}u extra GE`
               : ''}
           </p>
         </div>
@@ -778,7 +836,201 @@ export function PredictionPage() {
         ) : null}
       </section>
 
-      {/* 3. Interactive Remaining-Term Simulator */}
+      {/* 3. Extra GE / Free Elective Slots (Sandbox) */}
+      <section
+        aria-label="Extra GE / Free Elective Slots (Sandbox)"
+        data-testid="extra-ge-section"
+        className="rounded-2xl border border-emerald-800/70 bg-[#0b1f1a] p-5 shadow-sm"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-dlsu-header flex items-center gap-2 text-base font-bold text-emerald-50">
+              <Layers size={17} className="text-emerald-300" />
+              3 · Extra GE / Free Elective Slots (Sandbox)
+            </h2>
+            <p className="mt-0.5 text-xs text-emerald-200/80">
+              Simulate nameless dummy GE or Free Elective courses on top of your
+              flowchart (and optional minor). Never changes the main Flowchart view.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/70 bg-black/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-100">
+            <span data-testid="extra-ge-summary">
+              {sim.extraGeBreakdown.count} slot
+              {sim.extraGeBreakdown.count === 1 ? '' : 's'} ·{' '}
+              {sim.extraGeBreakdown.totalUnits}u
+            </span>
+          </span>
+        </div>
+
+        {/* Quick Add + Uniform Grade Override */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-800/70 bg-black/20 p-3">
+          <button
+            type="button"
+            data-testid="extra-ge-add-3u"
+            onClick={() => addGeSlot(3)}
+            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+          >
+            <Plus size={13} />
+            Add Dummy GE (3u)
+          </button>
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] font-medium text-emerald-200/80">
+              Custom Units:
+            </span>
+            {EXTRA_GE_UNIT_OPTIONS.map((u) => (
+              <button
+                key={u}
+                type="button"
+                data-testid={`extra-ge-custom-${u}u`}
+                onClick={() => addGeSlot(u)}
+                className="rounded-lg border border-emerald-800/70 bg-canvas px-2 py-1 font-dlsu-data text-xs font-medium text-emerald-100 transition-colors hover:bg-emerald-900/40"
+              >
+                {u}u
+              </button>
+            ))}
+          </div>
+          <label className="ml-auto flex items-center gap-1.5 text-[11px] font-medium text-emerald-200/80">
+            Set all to:
+            <select
+              aria-label="Set all extra GE grades"
+              data-testid="extra-ge-uniform-grade"
+              value={
+                sim.extraGeBreakdown.count > 0
+                  ? predictionConfig.extraGeSlots[0]?.expectedGrade ?? 4.0
+                  : 4.0
+              }
+              onChange={(e) =>
+                setAllGeGrades(
+                  Number.parseFloat(e.target.value) as AcademicNumericGrade,
+                )
+              }
+              className="rounded-lg border border-emerald-800/70 bg-canvas px-2 py-1 font-dlsu-data text-xs text-emerald-100 outline-none focus:border-emerald-400"
+            >
+              {NUMERIC_OPTIONS.map((g) => (
+                <option key={g} value={g}>
+                  {g.toFixed(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {predictionConfig.extraGeSlots.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-emerald-800/70 bg-black/20 p-4 text-xs text-emerald-200/70">
+            No extra GE slots yet. Use <strong>+ Add Dummy GE (3u)</strong> to drop a
+            3-unit elective at 4.0, or pick a custom unit count.
+          </p>
+        ) : (
+          <>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {predictionConfig.extraGeSlots.map((slot, idx) => (
+                <div
+                  key={slot.id}
+                  className="flex flex-col gap-2 rounded-xl border border-emerald-800/70 bg-black/20 p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      aria-label={`Extra GE ${idx + 1} label`}
+                      data-testid={`extra-ge-label-${slot.id}`}
+                      value={slot.label}
+                      onChange={(e) => patchGeSlot(slot.id, { label: e.target.value })}
+                      className="w-full min-w-0 rounded border border-emerald-800/70 bg-canvas px-2 py-1 font-dlsu-data text-xs font-semibold text-emerald-50 outline-none focus:border-emerald-400"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${slot.label}`}
+                      data-testid={`extra-ge-remove-${slot.id}`}
+                      onClick={() => removeGeSlot(slot.id)}
+                      className="shrink-0 text-emerald-300/70 transition-colors hover:text-[var(--status-fail-text)]"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label={`${slot.label} units`}
+                      data-testid={`extra-ge-units-${slot.id}`}
+                      value={slot.units}
+                      onChange={(e) =>
+                        patchGeSlot(slot.id, {
+                          units: Number.parseFloat(e.target.value),
+                        })
+                      }
+                      className="rounded border border-emerald-800/70 bg-canvas px-1.5 py-1 font-dlsu-data text-xs text-emerald-100 outline-none focus:border-emerald-400"
+                    >
+                      {EXTRA_GE_UNIT_OPTIONS.map((u) => (
+                        <option key={u} value={u}>
+                          {u.toFixed(1)}u
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={`${slot.label} expected grade`}
+                      data-testid={`extra-ge-grade-${slot.id}`}
+                      value={slot.expectedGrade}
+                      onChange={(e) =>
+                        patchGeSlot(slot.id, {
+                          expectedGrade: Number.parseFloat(
+                            e.target.value,
+                          ) as AcademicNumericGrade,
+                        })
+                      }
+                      className="w-16 rounded border border-emerald-800/70 bg-canvas px-1.5 py-1 font-dlsu-data text-xs text-emerald-100 outline-none focus:border-emerald-400"
+                    >
+                      {NUMERIC_OPTIONS.map((g) => (
+                        <option key={g} value={g}>
+                          {g.toFixed(1)}
+                        </option>
+                      ))}
+                    </select>
+                    {sortedTerms.length > 0 ? (
+                      <select
+                        aria-label={`${slot.label} target term`}
+                        data-testid={`extra-ge-term-${slot.id}`}
+                        value={slot.targetTermId ?? lastTermId ?? ''}
+                        onChange={(e) =>
+                          patchGeSlot(slot.id, { targetTermId: e.target.value })
+                        }
+                        className="min-w-0 flex-1 rounded border border-emerald-800/70 bg-canvas px-1.5 py-1 font-dlsu-data text-xs text-emerald-100 outline-none focus:border-emerald-400"
+                      >
+                        {sortedTerms.map((t) => (
+                          <option key={t.termId} value={t.termId}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Live combined total with extra GE layered on top of base + minor */}
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-800/70 bg-black/20 p-3 text-xs text-emerald-100">
+              <span className="font-dlsu-data uppercase tracking-wider text-emerald-300/70">
+                With Extra GEs
+              </span>
+              <span data-testid="extra-ge-combined-total" className="font-dlsu-data font-bold">
+                {sim.extraGeBreakdown.combinedUnits} units →{' '}
+                {sim.extraGeBreakdown.combinedCgpa.toFixed(3)}
+              </span>
+              <span
+                data-testid="extra-ge-delta-badge"
+                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  sim.extraGeBreakdown.deltaCgpa >= 0
+                    ? 'bg-[var(--status-pass-bg)] text-[var(--status-pass-text)]'
+                    : 'bg-[var(--status-fail-bg)] text-[var(--status-fail-text)]'
+                }`}
+              >
+                {formatSignedDelta(sim.extraGeBreakdown.deltaCgpa)} extra GE
+              </span>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* 4. Interactive Remaining-Term Simulator */}
       <section
         aria-label="Interactive Remaining-Term Simulator"
         data-testid="remaining-term-simulator"
@@ -788,7 +1040,7 @@ export function PredictionPage() {
           <div>
             <h2 className="font-dlsu-header flex items-center gap-2 text-base font-bold text-ink">
               <BookOpen size={16} className="text-brand" />
-              3 · Interactive Remaining-Term Simulator
+              4 · Interactive Remaining-Term Simulator
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
               Fine-tune individual predicted grades for remaining courses. Live

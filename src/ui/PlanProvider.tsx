@@ -353,6 +353,37 @@ function planReducer(state: PlanState, action: PlanAction): PlanState {
           minorUnits: netMinorUnits,
         };
       }
+      // Commit sandbox dummy GE / Free Elective slots as real flowchart courses.
+      for (const slot of state.predictionConfig.extraGeSlots) {
+        const targetTerm =
+          nextTerms.find((t) => t.termId === slot.targetTermId) ??
+          nextTerms[nextTerms.length - 1];
+        if (!targetTerm) continue;
+        nextTerms = addCourseToTerm(
+          nextTerms,
+          targetTerm.termId,
+          {
+            source: 'PREFIX_GRAMMAR_FALLBACK',
+            code: 'GE-ELECT',
+            title: slot.label.trim() || 'GE Elective',
+            name: slot.label.trim() || 'GE Elective',
+            category: 'PROGRAM_ELECTIVE',
+            units: slot.units,
+            displayUnits: String(slot.units),
+            isAcademic: true,
+            countsTowardDeansLoad: true,
+            gradingType: 'NUMERIC_4_0',
+            supportsDeferred99: false,
+            allowedGrades: [4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.0],
+            aliases: [],
+            suggestedHardPrereqs: [],
+            suggestedSoftPrereqs: [],
+            suggestedCoReqs: [],
+            requisites: { hard: [], soft: [], co: [] },
+          },
+          { grade: slot.expectedGrade, creditOrigin: 'DLSU' },
+        );
+      }
       return {
         ...state,
         plan: { ...state.plan, terms: nextTerms },

@@ -19,6 +19,8 @@ import type { DashboardSetup } from '../controllers/planMetrics';
 import {
   buildMinorPresetCourses,
   createDefaultPredictionConfig,
+  EXTRA_GE_UNIT_OPTIONS,
+  type ExtraGeSlot,
   type MinorCourseSlot,
   type MinorPresetId,
   type PredictionConfig,
@@ -267,12 +269,42 @@ export function sanitizePredictionConfig(raw: unknown): PredictionConfig {
     };
   }
 
+  const extraGeSlots: ExtraGeSlot[] = Array.isArray(raw.extraGeSlots)
+    ? raw.extraGeSlots
+        .filter(isRecord)
+        .map((slot, idx) => {
+          const units =
+            typeof slot.units === 'number' &&
+            Number.isFinite(slot.units) &&
+            slot.units > 0
+              ? slot.units
+              : 3.0;
+          return {
+            id: typeof slot.id === 'string' ? slot.id : `ge-slot-${idx + 1}`,
+            label:
+              typeof slot.label === 'string'
+                ? slot.label
+                : `GE Elective ${idx + 1}`,
+            units: EXTRA_GE_UNIT_OPTIONS.includes(units) ? units : 3.0,
+            expectedGrade:
+              typeof slot.expectedGrade === 'number' &&
+              NUMERIC_GRADE_SCALE.includes(slot.expectedGrade)
+                ? (slot.expectedGrade as AcademicNumericGrade)
+                : 4.0,
+            ...(typeof slot.targetTermId === 'string'
+              ? { targetTermId: slot.targetTermId }
+              : {}),
+          } satisfies ExtraGeSlot;
+        })
+    : defaults.extraGeSlots;
+
   return {
     whatIfGrades,
     averageAssumedGrade,
     worstCaseFailImpact,
     customTargetCgpa,
     minor,
+    extraGeSlots,
   };
 }
 

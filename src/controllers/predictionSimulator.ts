@@ -45,6 +45,42 @@ export interface MinorSimulationConfig {
   courses: MinorCourseSlot[];
 }
 
+/**
+ * A nameless / dummy General Education or Free Elective slot used only in the
+ * Prediction sandbox. It never maps to a real catalog course or the Flowchart.
+ */
+export interface ExtraGeSlot {
+  id: string;
+  /** Editable display label, e.g. "GE Elective 1". No real course code needed. */
+  label: string;
+  /** Default 3.0; selectable 1.0–5.0. */
+  units: number;
+  /** Default 4.0; discrete DLSU scale 4.0 → 1.0 (0.0 optional). */
+  expectedGrade: AcademicNumericGrade;
+  /** Optional target term, e.g. "y4-t2". */
+  targetTermId?: string;
+}
+
+/** Valid dummy-GE unit choices (1u–5u). */
+export const EXTRA_GE_UNIT_OPTIONS: readonly number[] = [1, 2, 3, 4, 5];
+
+/** Quick-add helper for a sandbox GE slot; callers own the unique `id`. */
+export function createExtraGeSlot(
+  id: string,
+  ordinal: number,
+  units = 3,
+  grade: AcademicNumericGrade = 4.0,
+  targetTermId?: string,
+): ExtraGeSlot {
+  return {
+    id,
+    label: `GE Elective ${ordinal}`,
+    units,
+    expectedGrade: grade,
+    ...(targetTermId ? { targetTermId } : {}),
+  };
+}
+
 export interface PredictionConfig {
   /** attemptId -> predicted numeric grade for PENDING/UNKNOWN courses. */
   whatIfGrades: Record<string, AcademicNumericGrade>;
@@ -55,6 +91,8 @@ export interface PredictionConfig {
   /** Optional custom target CGPA string, e.g. "3.400". */
   customTargetCgpa: string;
   minor: MinorSimulationConfig;
+  /** Non-destructive dummy GE / Free Elective slots (empty by default). */
+  extraGeSlots: ExtraGeSlot[];
 }
 
 export interface MinorPresetMeta {
@@ -125,6 +163,7 @@ export function createDefaultPredictionConfig(): PredictionConfig {
       batchGrade: 3.5,
       courses: buildMinorPresetCourses(4, 3.5),
     },
+    extraGeSlots: [],
   };
 }
 
@@ -199,6 +238,10 @@ export interface ScenarioProjection {
   totalAcademicUnits: number;
   totalQualityPoints: number;
   minorShift: number;
+  /** Dummy GE / Free Elective units layered onto this scenario. */
+  extraGeUnits: number;
+  /** CGPA impact of the extra GE slots at this scenario's assumed grade. */
+  extraGeShift: number;
   honors: HonorsStandingIndicator;
 }
 
@@ -224,6 +267,18 @@ export interface MinorBreakdown {
   honors: HonorsStandingIndicator;
 }
 
+export interface ExtraGeBreakdown {
+  count: number;
+  totalUnits: number;
+  qualityPoints: number;
+  baseUnits: number;
+  baseCgpa: number;
+  combinedUnits: number;
+  combinedCgpa: number;
+  deltaCgpa: number;
+  honors: HonorsStandingIndicator;
+}
+
 export interface PredictionSimulationResult {
   completedUnits: number;
   completedQualityPoints: number;
@@ -237,6 +292,7 @@ export interface PredictionSimulationResult {
   };
   customTarget: CustomTargetProjection;
   minorBreakdown: MinorBreakdown;
+  extraGeBreakdown: ExtraGeBreakdown;
 }
 
 /* ---------------------------------------------------------------------------
@@ -316,6 +372,21 @@ export function computePredictionSimulation(
   const combinedWhatIfCgpa =
     combinedUnits > 0 ? combinedWhatIfQP / combinedUnits : 0;
 
+  // Dummy GE / Free Elective totals (per-slot expected grades).
+  const extraGeUnits = config.extraGeSlots.reduce(
+    (s, slot) => s + Math.max(0, slot.units),
+    0,
+  );
+  const extraGeQP = config.extraGeSlots.reduce(
+    (s, slot) => s + Math.max(0, slot.units) * slot.expectedGrade,
+    0,
+  );
+
+  const geCombinedUnits = combinedUnits + extraGeUnits;
+  const geCombinedQP = combinedWhatIfQP + extraGeQP;
+  const geCombinedCgpa =
+    geCombinedUnits > 0 ? geCombinedQP / geCombinedUnits : 0;
+
   const buildScenario = (
     id: 'BEST' | 'AVERAGE' | 'WORST',
     label: string,
@@ -327,8 +398,15 @@ export function computePredictionSimulation(
     const totalUnitsWithMinor = baseTotalUnits + netAddedUnits;
     const totalQPWithMinor =
       completedQualityPoints + (remainingUnits + netAddedUnits) * assumedGrade;
-    const projectedCgpa =
+    const cgpaWithMinor =
       totalUnitsWithMinor > 0 ? totalQPWithMinor / totalUnitsWithMinor : 0;
+
+    // Dummy GE / Free Electives are graded at the scenario's assumed grade,
+    // exactly like the minor addition (matches the 3u @ 4.0 → +3u projection).
+    const totalUnitsWithGe = totalUnitsWithMinor + extraGeUnits;
+    const totalQPWithGe = totalQPWithMinor + extraGeUnits * assumedGrade;
+    const projectedCgpa =
+      totalUnitsWithGe > 0 ? totalQPWithGe / totalUnitsWithGe : 0;
 
     return {
       id,
@@ -338,9 +416,11 @@ export function computePredictionSimulation(
       baseUnits: baseTotalUnits,
       baseQualityPoints: baseQP,
       projectedCgpa,
-      totalAcademicUnits: totalUnitsWithMinor,
-      totalQualityPoints: totalQPWithMinor,
-      minorShift: config.minor.enabled ? projectedCgpa - baseCgpa : 0,
+      totalAcademicUnits: totalUnitsWithGe,
+      totalQualityPoints: totalQPWithGe,
+      minorShift: config.minor.enabled ? cgpaWithMinor - baseCgpa : 0,
+      extraGeUnits,
+      extraGeShift: projectedCgpa - cgpaWithMinor,
       honors: evaluateHonorsStanding(projectedCgpa),
     };
   };
@@ -363,7 +443,7 @@ export function computePredictionSimulation(
     Number.isFinite(parsedTarget) && parsedTarget >= 0 && parsedTarget <= 4.0
       ? parsedTarget
       : null;
-  const totalFutureUnits = remainingUnits + netAddedUnits;
+  const totalFutureUnits = remainingUnits + netAddedUnits + extraGeUnits;
   const totalAllUnits = completedUnits + totalFutureUnits;
   let requiredAverageGrade: number | null = null;
   let achievable = false;
@@ -402,6 +482,17 @@ export function computePredictionSimulation(
       combinedCgpa: combinedWhatIfCgpa,
       deltaCgpa: config.minor.enabled ? combinedWhatIfCgpa - baseWhatIfCgpa : 0,
       honors: evaluateHonorsStanding(combinedWhatIfCgpa),
+    },
+    extraGeBreakdown: {
+      count: config.extraGeSlots.length,
+      totalUnits: extraGeUnits,
+      qualityPoints: extraGeQP,
+      baseUnits: combinedUnits,
+      baseCgpa: combinedWhatIfCgpa,
+      combinedUnits: geCombinedUnits,
+      combinedCgpa: geCombinedCgpa,
+      deltaCgpa: geCombinedCgpa - combinedWhatIfCgpa,
+      honors: evaluateHonorsStanding(geCombinedCgpa),
     },
   };
 }
